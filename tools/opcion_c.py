@@ -1,0 +1,457 @@
+"""Opción C de la sección TheoBox: contexto del parlante + galería de Theolings (feedback de César, 30 nov 2026).
+C1 · A con galería grande: la cabecera de A tal cual (qué es + Shop now) y cards altas donde la figura sale de la card.
+C2 · Páginas: carrusel paginado — qué es TheoBox → cómo funciona → los 9 Theolings → llévala a casa.
+C3 · Card de producto + estante: la TheoBox con su Theoling, qué es y Shop now; debajo, el estante de figuras.
+C4 · Theoling + TheoBox = historia: la mecánica en una línea y la galería debajo.
+D1 · Colección: cards de producto altas (foto o figura + nombre + su historia + CTA), a partir del borrador de McFly Product Lab.
+La usa tools/build.py; reutiliza piezas de opcion_b (muelles, aviso del navegador, analytics)."""
+import json
+import opcion_b as B
+
+VARIANTES = ["c2", "c3", "c4", "d1"]          # C1 se arma desde la sección A en build.py
+ALTOS = {"c1": 400, "d1": 400}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
+FIGS, MET, CORTO, LARGO, EXT = B.FIGS, B.MET, B.CORTO, B.LARGO, B.EXT
+BOX = "assets/theobox/theobox-frente.webp"
+fig = lambda f: f"assets/theobox/fig-{f}.webp"
+q = lambda d: json.dumps(d, ensure_ascii=False)
+
+
+def coloca(f, h, cx, pies):
+    """estilo para una figura de alto h con los pies en (cx, pies), corrigiendo el margen de cada imagen"""
+    k, pie = MET[f]
+    H = round(h * k, 1)
+    return f"left:{round(cx - H / 2, 1)}px;top:{round(pies - H * pie, 1)}px;width:{H}px;height:{H}px"
+
+
+def tile(f, pos, h, abajo=6):
+    k, pie = MET[f]
+    return (f'<button class="tbx-card fig" data-id="{f}" data-pos="{pos}" data-dest="theobox_web" aria-label="{LARGO[f]}, Theoling figure. Opens in your browser">'
+            f'<span class="sq"><span class="bg"><span class="cv"></span></span><img class="fg" data-k="{k}" style="height:{h}px;bottom:{round(abajo - (1 - pie) * h)}px;transform-origin:50% {round(pie * 100)}%" src="{fig(f)}" alt="" draggable="false"></span></button>')
+
+
+# ======================= C1 · A con galería grande =======================
+# en C1 San Miguel se mide con las alas; se agranda para que el cuerpo se vea del tamaño de los demás
+MET_C1 = {f: (round(k * (1.16 if f == "archangel_michael" else 1), 3), pie) for f, (k, pie) in MET.items()}
+
+
+def c1_ordena(html):
+    """Mismo orden que A: How it works (la card de A tal cual), los 9 Theolings y Bring TheoBox home al final.
+    Solo la card final se rediseña: el parlante con Jesus sobre el aro, para que se lea que se vende la TheoBox."""
+    import re
+    fin = ('<button class="tbx-card dbl home" data-id="complete_box" data-pos="11" data-dest="theobox_web" aria-label="Bring TheoBox home: the speaker and its Theolings. Choose yours. Opens in your browser">'
+           '<span class="sq"><span class="tx"><b>Bring<br>TheoBox home</b><span class="p">The Bible story speaker</span><span class="btn">Choose yours' + EXT + '</span></span>'
+           '<span class="halo2"></span><img class="hb" src="' + BOX + '" alt=""><span class="hr"></span>'
+           f'<img class="hf1" src="{fig("jesus")}" alt="" style="{coloca("jesus", 60, 202, 71)}"></span>'
+           '<span class="lb">Shop TheoBox' + EXT + '</span></button>')
+    html = re.sub(r'<button class="tbx-card dbl buy".*?</button>', lambda m: fin, html, count=1, flags=re.S)
+    return html
+
+
+def estilos_c1(c):
+    return "<style>" + B._pinta('''
+.v-c1 .notas{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:6}
+.v-c1 .nt{position:absolute;left:0;top:0;display:block;will-change:transform,opacity;filter:drop-shadow(0 1px 1px rgba(2,37,79,.25))}
+.v-c1 .nt svg{display:block;width:100%;height:100%;fill:currentColor}
+.v-c1 .tbx-row{padding:62px 16px 6px;gap:10px}
+.v-c1 .tbx-card{flex-basis:128px;gap:8px}
+.v-c1 .tbx-card.dbl{flex-basis:266px}
+.v-c1 .tbx-card .sq{height:136px;border-radius:22px;overflow:visible;background:«tile»}
+.v-c1 .tbx-card .sq::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 120% 58% at 50% 112%,«curva» 64%,transparent 65%);pointer-events:none}
+.v-c1 .tbx-card.dbl .sq{overflow:hidden}
+.v-c1 .tbx-card.dbl .sq::before{display:none}
+.v-c1 .tbx-card .cv{display:none}
+.v-c1 .tbx-card .sq::after{display:none}
+.v-c1 .tbx-card .fg{height:196px;bottom:8px;transform-origin:50% 100%;will-change:transform}
+.v-c1 .tbx-card .lb{font-size:14px;line-height:16px;text-align:center;transition:color 160ms ease-out}
+.v-c1 .tbx-card.act .lb{color:«acento»;font-weight:700}
+.v-c1 .tbx-card.dbl .lb{text-align:left}
+.v-c1 .home .sq{overflow:visible;background:#F5F1E8}
+.v-c1 .home .tx{position:absolute;left:14px;top:14px;bottom:14px;width:130px;display:flex;flex-direction:column;z-index:3}
+.v-c1 .home .tx b{font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:17px;line-height:20px;white-space:nowrap;letter-spacing:-.2px;color:#02254F}
+.v-c1 .home .tx .p{margin-top:4px;font-size:12px;line-height:16px;color:#4A6786;white-space:nowrap}
+.v-c1 .home .btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:16px;background:#02254F;color:#FFFFFF;font:700 13px 'Neue Montreal',Mulish,sans-serif;white-space:nowrap}
+.v-c1 .home .halo2{position:absolute;left:146px;top:14px;width:112px;height:112px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.5),rgba(255,236,180,0))}
+.v-c1 .home img{position:absolute;filter:drop-shadow(0 4px 4px rgba(2,37,79,.22))}
+.v-c1 .home .hb{left:158px;top:40px;width:88px;height:88px;filter:drop-shadow(0 8px 10px rgba(2,37,79,.2))}
+.v-c1 .home .hr{position:absolute;left:187px;top:61px;width:30px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,64,0) 48%,rgba(255,200,48,.95) 74%,rgba(255,206,64,0) 100%);box-shadow:0 0 12px 3px rgba(255,196,40,.45);filter:blur(1px);z-index:1}
+.v-c1 .home .hf1{z-index:2}
+.v-c1 .home .hf2{z-index:3}
+.v-c1 .hero-box .hf.in{animation-name:tbxJumpC1}
+@keyframes tbxJumpC1{0%{transform:translate(50%,-30px);opacity:0}55%{transform:translate(50%,3px);opacity:1}100%{transform:translate(50%,0)}}
+''', c) + "</style>"
+
+
+# todas las figuras del mismo tamaño; la que está sobre la caja de la cabecera da un saltito al detenerse el carrusel;
+# el resto (clic, analytics, la figura sobre la caja de la cabecera) lo hace el script de la opción A
+JS_C1 = '''<script>
+(()=>{ const MET=''' + q(MET_C1) + ''', RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spring(from,to,v0,o,on){ const k=Math.pow(2*Math.PI/o.response,2), c=4*Math.PI*o.damping/o.response; let x=from,v=v0||0,last=performance.now(),id=0;
+  const step=t=>{ const dt=Math.min(.034,(t-last)/1000); last=t; for(let i=0;i<6;i++){ const h=dt/6, a=-k*(x-to)-c*v; v+=a*h; x+=v*h; }
+    if(Math.abs(v)<.02&&Math.abs(x-to)<.002){ on(to); return; } on(x); id=requestAnimationFrame(step); };
+  id=requestAnimationFrame(step); return { stop(){ cancelAnimationFrame(id); } }; }
+const sec=document.getElementById('tbx'), row=document.getElementById('tbxRow'), L=16, R=374;
+const cards=[...row.querySelectorAll('.tbx-card')].filter(c=>MET[c.dataset.id]), hops=new Map(); let ultimoSalto=null;
+cards.forEach(c=>{ const fg=c.querySelector('.fg'), m=MET[c.dataset.id]; fg._k=m[0]; fg.style.bottom=Math.round(8-(1-m[1])*196)+'px'; fg.style.transformOrigin='50% '+Math.round(m[1]*100)+'%'; });
+function render(){ cards.forEach(c=>{ const fg=c.querySelector('.fg'), h=(hops.get(c)||{v:0}).v;
+  fg.style.transform='translateX(-50%) translateY('+h+'px) scale('+fg._k+')'; }); }
+function salta(c,v0){ const o=hops.get(c); if(o&&o.a)o.a.stop(); const st={v:0}; hops.set(c,st); if(RM)return; st.a=spring(0,0,v0,{damping:.5,response:.38},x=>{st.v=x;render();}); }
+const quieto=()=>{ const act=row.querySelector('.tbx-card.act'); if(act&&act!==ultimoSalto&&MET[act.dataset.id]){ ultimoSalto=act; salta(act,-240); } };
+let raf=0; row.addEventListener('scroll',()=>{ if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();}); },{passive:true});
+let tq=null; if('onscrollend' in window) row.addEventListener('scrollend',quieto); else row.addEventListener('scroll',()=>{ clearTimeout(tq); tq=setTimeout(quieto,140); },{passive:true});
+render();
+// ===== notas musicales: al llegar un Theoling a la TheoBox, la caja "suena" a su manera (solo visual, sin audio) =====
+const G={ n8:'<path d="M10 3.2v11.1a3.4 3.4 0 1 0 2 3.1V8c2.1.5 3.9 1.8 4.6 4 .9-3.6-1.8-6.7-4.6-7.6V3.2z"/>',
+  n4:'<path d="M12.2 3h2v13.4a3.6 3.6 0 1 1-2-3.2z"/>',
+  n2:'<path d="M8 6.2 19 3.4v12.1a3.1 3.1 0 1 1-2-2.9V7.7l-7 1.8v8.1a3.1 3.1 0 1 1-2-2.9z"/>',
+  st:'<path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1z"/>' };
+// cada figura: colores, figuras musicales, cuántas, cada cuánto (ms), duración, subida, vaivén, giro y un rasgo propio
+const TEMA={ jesus:{c:['#E8B23A','#F5C95A'],g:['n8','n2'],n:6,cada:260,dur:2200,sube:62,vaiven:10,giro:10},
+  theodore:{c:['#1E8DA5','#5FB8CC'],g:['n4','n8'],n:7,cada:190,dur:1700,sube:52,vaiven:16,giro:24,brinca:true},
+  david:{c:['#D1A32C','#E8B23A'],g:['n8'],n:8,cada:130,dur:1800,sube:70,vaiven:4,giro:6,arpa:true},
+  noah:{c:['#3F7FC4','#5FB8CC'],g:['n2','n8'],n:6,cada:280,dur:2400,sube:58,vaiven:22,giro:8,ola:true},
+  good_shepherd:{c:['#4E9E6E','#7FC198'],g:['n8','n4'],n:5,cada:320,dur:2500,sube:60,vaiven:12,giro:8},
+  mary:{c:['#D9708A','#3F7FC4'],g:['n8','st'],n:6,cada:300,dur:2500,sube:62,vaiven:10,giro:6},
+  joseph:{c:['#A8743E','#C99A5B'],g:['n4'],n:6,cada:300,dur:2000,sube:52,vaiven:3,giro:0},
+  baby_jesus:{c:['#E8B23A','#F5DB78'],g:['st','n8'],n:6,cada:380,dur:2800,sube:50,vaiven:14,giro:12,cuna:true},
+  archangel_michael:{c:['#E8B23A','#D85A30'],g:['n2','n8'],n:9,cada:105,dur:1500,sube:84,vaiven:6,giro:18,fanfarria:true} };
+const hb=document.getElementById('heroBox'), hf=document.getElementById('heroFig');
+const capa=document.createElement('span'); capa.className='notas'; capa.setAttribute('aria-hidden','true'); hb.appendChild(capa);
+let pend=[];
+function nota(cont,t,i,x0,y0,lado,esc){ const el=document.createElement('span'); el.className='nt';
+  const sz=Math.round((16+((i*5)%7))*esc); el.style.cssText='width:'+sz+'px;height:'+sz+'px;color:'+t.c[i%t.c.length];
+  el.innerHTML='<svg viewBox="0 0 24 24">'+G[t.g[i%t.g.length]]+'</svg>'; cont.appendChild(el);
+  let dx=lado*(8+(i*7)%16)*esc, sube=t.sube*esc*(.8+((i*3)%5)/10), sw=t.vaiven*esc;
+  if(t.arpa){ dx=(i-3.5)*9*esc; sube=(40+i*6)*esc; }                     // arpa: escalera de notas
+  if(t.fanfarria){ dx=lado*(4+(i%3)*10)*esc; }                            // trompeta: ráfaga hacia arriba
+  const g=t.giro*lado, k=[
+    {transform:'translate('+x0+'px,'+y0+'px) scale(.3) rotate(0deg)',opacity:0},
+    {offset:.14,opacity:1,transform:'translate('+(x0+dx*.2)+'px,'+(y0-sube*.22)+'px) scale(1) rotate('+(g/3)+'deg)'},
+    {offset:.5,transform:'translate('+(x0+dx*.55+(t.ola||t.cuna?sw:sw*.5))+'px,'+(y0-sube*.55+(t.brinca?-10*esc:0))+'px) scale(1) rotate('+(-g/2)+'deg)'},
+    {offset:.75,opacity:.9,transform:'translate('+(x0+dx*.8-(t.ola||t.cuna?sw:0))+'px,'+(y0-sube*.78)+'px) scale(.95) rotate('+(g/2)+'deg)'},
+    {transform:'translate('+(x0+dx)+'px,'+(y0-sube)+'px) scale(.8) rotate('+g+'deg)',opacity:0}];
+  const a=el.animate(k,{duration:t.dur,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}); a.onfinish=()=>el.remove(); }
+function calla(){ pend.forEach(clearTimeout); pend=[]; sec.querySelectorAll('.nt').forEach(el=>{ el.getAnimations().forEach(a=>a.pause()); el.animate([{opacity:getComputedStyle(el).opacity},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>el.remove(); }); }
+function canta(id){ const t=TEMA[id]; if(!t||RM)return; calla();
+  for(let i=0;i<t.n;i++) pend.push(setTimeout(()=>{ const lado=i%2?1:-1; nota(capa,t,i,lado>0?112:34,64,lado,1); },i*t.cada));
+  const card=row.querySelector('.tbx-card.act .sq');                       // y un par de notas pequeñas desde su card
+  if(card){ let cc=card.querySelector('.notas'); if(!cc){ cc=document.createElement('span'); cc.className='notas'; cc.setAttribute('aria-hidden','true'); card.appendChild(cc); }
+    for(let i=0;i<3;i++) pend.push(setTimeout(()=>nota(cc,t,i+1,i%2?84:44,-20,i%2?1:-1,.7),120+i*t.cada)); } }
+let tc=null, ultimo=null;
+new MutationObserver(()=>{ const id=(hf.getAttribute('src')||'').replace(/^.*fig-|\.webp$/g,''); if(id===ultimo)return; ultimo=id; clearTimeout(tc); tc=setTimeout(()=>canta(id),300); }).observe(hf,{attributes:true,attributeFilter:['src']});
+hb.addEventListener('click',()=>{ if(ultimo)canta(ultimo); });            // tocar la caja la hace sonar otra vez
+const espera=setInterval(()=>{ if(!sec.classList.contains('pre')){ clearInterval(espera); setTimeout(quieto,RM?0:420); } },150);
+})();
+</script>'''
+
+
+# ======================= piezas comunes de C2–C4 =======================
+ESTILOS_FILA = '''
+.fila{position:absolute;left:0;width:390px;display:flex;overflow-x:auto;box-sizing:border-box;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.fila::-webkit-scrollbar{display:none}
+.fila.dragging{scroll-snap-type:none;cursor:grabbing}
+.fila .tbx-card{flex:0 0 auto;scroll-snap-align:start;display:block;transition:transform 100ms ease-out}
+.fila .tbx-card:active{transform:scale(.97)}
+.fila .tbx-card img{pointer-events:none}
+.fila .sq{position:relative;display:block;border-radius:20px}
+.fila .bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:«tile»;box-shadow:«sombra»}
+.fila .cv{position:absolute;left:-14px;right:-14px;bottom:-60%;height:100%;border-radius:50%;background:«curva»}
+.fila .fg{position:absolute;left:50%;width:auto;transform:translateX(-50%) scale(.86);will-change:transform;filter:drop-shadow(0 5px 5px rgba(2,37,79,.22))}
+.hl{position:absolute;pointer-events:none;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 6px 6px rgba(2,37,79,.22))}
+.anillo{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,206,64,0) 50%,rgba(255,200,48,.95) 74%,rgba(255,206,64,0) 100%);box-shadow:0 0 16px 4px rgba(255,196,40,.45);filter:blur(1.1px);opacity:0;transition:opacity 220ms ease-out}
+.anillo.lit{opacity:1}
+.halo{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,206,110,.45),rgba(255,236,180,0))}
+.cap{position:absolute;pointer-events:none}
+#tbx.pre .fila .tbx-card,#tbx.pre .pg{opacity:0}
+'''
+
+# fila de figuras: tamaño fijo, saltan al detenerse, analytics, arrastre con ratón, toque → web.
+# onQuieto(id) avisa qué Theoling quedó primero para ponerlo sobre la caja.
+JS_FILA = r'''
+function fila(row,onQuieto){ const L=16,R=374, cards=[...row.querySelectorAll('.tbx-card,.pg')], figCards=cards.filter(c=>c.querySelector('.fg'));
+  const hops=new Map(), lleno=new Set();
+  function render(){ figCards.forEach(c=>{ const x=c.offsetLeft-row.scrollLeft, w=c.offsetWidth, vis=Math.max(0,Math.min(x+w,R)-Math.max(x,L))/w;
+      const fg=c.querySelector('.fg'), p=vis*vis, h=(hops.get(c)||{v:0}).v;
+      fg.style.transform='translateX(-50%) translateY('+(-4*p+h)+'px) scale('+fg.dataset.k+')'; c._vis=vis; }); }
+  function salta(c,v0){ const o=hops.get(c); if(o&&o.a)o.a.stop(); const st={v:0}; hops.set(c,st); if(RM)return; st.a=spring(0,0,v0,{damping:.5,response:.38},x=>{st.v=x;render();}); }
+  let raf=0; row.addEventListener('scroll',()=>{ if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();}); },{passive:true});
+  const quieto=()=>{ render(); figCards.forEach(c=>{ if(c._vis>.98){ if(!lleno.has(c)){ lleno.add(c); salta(c,-220); } } else if(c._vis<.5) lleno.delete(c); });
+    const pri=figCards.find(c=>c._vis>.98); if(pri&&onQuieto) onQuieto(pri.dataset.id); };
+  let tq=null; if('onscrollend' in window) row.addEventListener('scrollend',quieto); else row.addEventListener('scroll',()=>{ clearTimeout(tq); tq=setTimeout(quieto,140); },{passive:true});
+  const seen=new Set(), tim=new Map();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target,id=c.dataset.id;
+    if(e.intersectionRatio>=.5&&document.visibilityState==='visible'){ if(seen.has(id)||tim.has(id))return; tim.set(id,setTimeout(()=>{tim.delete(id);seen.add(id);console.info('eng_theobox_carousel_card_view',props(id,+c.dataset.pos))},1000)); }
+    else { clearTimeout(tim.get(id)); tim.delete(id); }}),{root:row,threshold:[0,.5,1]});
+  cards.forEach(c=>io.observe(c));
+  let d=null,moved=false;
+  row.addEventListener('pointerdown',e=>{moved=false; if(e.pointerType==='mouse')d={x:e.clientX,s:row.scrollLeft,h:[{x:e.clientX,t:e.timeStamp}]}});
+  row.addEventListener('pointermove',e=>{ if(!d)return; const dx=e.clientX-d.x; if(Math.abs(dx)>8){moved=true;row.classList.add('dragging');row.scrollLeft=d.s-dx;d.h.push({x:e.clientX,t:e.timeStamp});if(d.h.length>6)d.h.shift()} });
+  const up=()=>{ if(!d)return; if(row.classList.contains('dragging')){ const a=d.h[0],b=d.h[d.h.length-1],v=(b.x-a.x)/Math.max(1,b.t-a.t)*1000;
+      const target=row.scrollLeft-project(v,.995); let best=cards[0]; cards.forEach(c=>{ if(Math.abs(c.offsetLeft-L-target)<Math.abs(best.offsetLeft-L-target))best=c });
+      const to=Math.max(0,Math.min(best.offsetLeft-L,row.scrollWidth-row.clientWidth));
+      spring(row.scrollLeft,to,-v,{damping:1,response:.45},x=>{row.scrollLeft=x},()=>{row.classList.remove('dragging');quieto()}); } d=null };
+  row.addEventListener('pointerup',up); row.addEventListener('pointerleave',up); row.addEventListener('pointercancel',up);
+  row.addEventListener('click',e=>{ const c=e.target.closest('[data-id]'); if(!c||!row.contains(c))return; if(moved){moved=false;return}
+    const p=props(c.dataset.id,+c.dataset.pos); console.info('eng_theobox_carousel_'+p.card_id+'_click',p); abrir(); });
+  render();
+  return { render, quieto, entra(){ if(RM){ quieto(); return; }
+    cards.forEach((c,i)=>{ c.style.opacity=0; setTimeout(()=>{ spring(24,0,0,{damping:1,response:.5},y=>{c.style.transform='translateY('+y+'px)';c.style.opacity=Math.min(1,1-y/24+.15)},()=>{c.style.transform='';c.style.opacity=''}); },i*50); });
+    setTimeout(quieto,260+cards.length*20); } }; }
+// figura sobre la caja: la que sale sube y se desvanece; la nueva cae y rebota, y el aro se enciende al tocar
+function heroe(capaA,capaB,anillo,FS,CX,FEET,MET,alAterrizar){ const capas=[capaA,capaB]; let cur=0, actual=null;
+  const pinta=l=>{ l.style.transform='translateY('+l._y+'px) scale('+l._k+')'; l.style.opacity=l._o; };
+  return function(id){ if(id===actual)return; actual=id; const sale=capas[cur], entra=capas[1-cur]; cur=1-cur; const k=MET[id][0], pie=MET[id][1];
+    anillo&&anillo.classList.remove('lit');
+    if(sale._a)sale._a.stop(); if(sale.src){ const y0=sale._y||0, o0=sale._o==null?1:sale._o; sale._a=spring(0,1,0,{damping:1,response:.22},t=>{ sale._y=y0-14*t; sale._o=o0*(1-t); pinta(sale); }); }
+    if(entra._a)entra._a.stop(); entra.src='assets/theobox/fig-'+id+'.webp'; entra._k=k;
+    Object.assign(entra.style,{width:FS+'px',height:FS+'px',left:(CX-FS/2)+'px',top:(FEET-FS*pie)+'px',transformOrigin:'50% '+(pie*100)+'%',zIndex:2}); sale.style.zIndex=1;
+    let tocado=false; const toca=()=>{ if(tocado)return; tocado=true; anillo&&anillo.classList.add('lit'); alAterrizar&&alAterrizar(); };
+    if(RM){ entra._y=0; entra._o=1; pinta(entra); toca(); return; }
+    entra._a=spring(-40,0,0,{damping:.55,response:.42},y=>{ entra._y=y; entra._o=Math.min(1,1+y/28); pinta(entra); if(y>-3)toca(); }); }; }
+'''
+
+
+def estilos(variante, c):
+    return "<style>" + B._pinta(B.ESTILOS_COMUNES + ESTILOS_FILA + {"c2": ESTILOS_C2, "c3": ESTILOS_C3, "c4": ESTILOS_C4, "d1": ESTILOS_D1}[variante], c) + "</style>"
+
+
+def script(variante):
+    cuerpo = {"c2": JS_C2, "c3": JS_C3, "c4": JS_C4, "d1": JS_D1}[variante].replace("__MET__", q(MET))
+    return B.TOAST + "<script>\n(()=>{" + B.JS_COMUN + JS_FILA + cuerpo + "})();\n</script>"
+
+
+def seccion(variante, c, top, alto):
+    abre = f'<section id="tbx" class="v-{variante}" aria-label="TheoBox" style="position: absolute; left: 0; top: {top}px; width: 390px; height: {alto}px; z-index: 2; box-sizing: border-box">'
+    cuerpo = {"c2": _c2, "c3": _c3, "c4": _c4, "d1": _d1}[variante]()
+    cab = "" if variante == "c3" else B._cabecera()
+    return abre + B._onda(c, alto) + cab + cuerpo + "</section>"
+
+
+# ======================= C2 · Páginas =======================
+def _c2():
+    p1 = ('<button class="pg what" data-id="what_is_theobox" data-pos="1" aria-label="What is TheoBox: Bible stories, no screens. Opens in your browser">'
+          '<span class="tx"><b>Bible stories, no screens</b><span class="p">TheoBox is a speaker for kids. Place a Theoling on top and its story and songs begin.</span></span>'
+          '<span class="chips"><i>Screen-free</i><i>9 Theolings</i></span>'
+          '<span class="art"><span class="halo" style="left:-24px;top:40px;width:200px;height:200px"></span><img class="bx" src="' + BOX + '" alt="" style="left:4px;top:74px;width:136px;height:136px">'
+          '<span class="anillo lit" style="left:48px;top:107px;width:48px;height:22px"></span><img class="cap" src="' + fig("jesus") + '" alt="" style="' + coloca("jesus", 108, 72, 121) + '"></span></button>')
+    paso = lambda n, arte, txt: f'<span class="st"><span class="im">{arte}</span><span class="n">{n}</span><span class="c">{txt}</span></span>'
+    caja = lambda f=None, luz=False: ('<img class="cap" src="' + BOX + '" alt="" style="left:7px;top:44px;width:78px;height:78px">'
+                                      + ('<span class="anillo lit" style="left:32px;top:62px;width:28px;height:13px"></span>' if luz else '')
+                                      + (f'<img class="cap" src="{fig(f)}" alt="" style="{coloca(f, 62, 46, 72)}">' if f else ''))
+    ondas = '<svg class="ondas" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4"/><path d="M7 7v10"/><path d="M11 4v16"/><path d="M15 8v8"/><path d="M19 11v2"/></svg><svg class="nota" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+    p2 = ('<button class="pg how" data-id="lifestyle" data-pos="2" aria-label="How TheoBox works: pick a Theoling, place it on TheoBox, hear its Bible story. Opens in your browser">'
+          '<b class="t">How it works</b><span class="steps">'
+          + paso(1, f'<img class="cap" src="{fig("david")}" alt="" style="{coloca("david", 96, 46, 120)}">', "Pick a Theoling")
+          + paso(2, caja("david", True), "Place it on TheoBox")
+          + paso(3, caja(None, True) + ondas, "Hear its Bible story") + '</span></button>')
+    celdas = ""
+    for i, f in enumerate(FIGS):
+        fila, col = (0, i) if i < 5 else (1, i - 5)
+        cx = 18 + 29.4 + col * 58.8 + (29.4 if fila else 0)
+        pies = 128 if fila == 0 else 212
+        celdas += (f'<span class="ped" style="left:{round(cx - 22)}px;top:{pies - 6}px"></span>'
+                   f'<button class="gf" data-id="{f}" data-pos="3" aria-label="{LARGO[f]}, Theoling figure. Opens in your browser" style="left:{round(cx - 29)}px;top:{pies - 86}px">'
+                   f'<img src="{fig(f)}" alt="" style="{coloca(f, 80, 29, 86)}"></button>')
+    p3 = '<div class="pg gal" data-id="theolings" data-pos="3"><b class="t">Meet the 9 Theolings</b>' + celdas + '</div>'
+    p4 = ('<button class="pg buy" data-id="complete_box" data-pos="4" aria-label="Bring TheoBox home. Choose yours. Opens in your browser">'
+          '<span class="tx"><b>Bring TheoBox home</b><span class="p">Choose the speaker and the Theolings your family will love.</span></span><span class="btn">Choose yours' + EXT + '</span>'
+          '<span class="art"><span class="halo" style="left:160px;top:50px;width:180px;height:180px"></span><img class="bx" src="' + BOX + '" alt="" style="left:178px;top:72px;width:140px;height:140px">'
+          '<span class="anillo lit" style="left:224px;top:106px;width:48px;height:22px"></span>'
+          f'<img class="cap" src="{fig("jesus")}" alt="" style="{coloca("jesus", 100, 248, 120)}"></span></button>')
+    return ('<div class="fila pager" id="tbxRow">' + p1 + p2 + p3 + p4 + '</div>'
+            '<div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>')
+
+
+ESTILOS_C2 = '''
+.v-c2 .pager{top:82px;height:232px;gap:10px;padding:0 16px 6px}
+.v-c2 .pg{flex:0 0 330px;height:226px;position:relative;border-radius:24px;background:«tile»;box-shadow:«sombra»;overflow:hidden;scroll-snap-align:start;display:block;transition:transform 100ms ease-out}
+.v-c2 button.pg:active{transform:scale(.98)}
+.v-c2 .pg img{pointer-events:none}
+.v-c2 .pg .t{position:absolute;left:18px;top:16px;font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:18px;line-height:22px;color:«titulo»}
+.v-c2 .what .tx,.v-c2 .buy .tx{position:absolute;left:18px;top:20px;width:170px;display:flex;flex-direction:column;gap:6px}
+.v-c2 .pg .tx b{font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:20px;line-height:24px;letter-spacing:-.2px;color:«titulo»}
+.v-c2 .pg .tx .p{font-size:13px;line-height:18px;color:«texto»}
+.v-c2 .chips{position:absolute;left:18px;bottom:18px;display:flex;gap:6px}
+.v-c2 .chips i{font-style:normal;display:flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:«curva»;color:«titulo»;font:700 12px/1 'Neue Montreal',Mulish,sans-serif}
+.v-c2 .what .art{position:absolute;right:0;top:0;width:150px;height:226px}
+.v-c2 .what .art .bx,.v-c2 .buy .art .bx{position:absolute;filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
+.v-c2 .what .art .cap,.v-c2 .buy .art .cap{filter:drop-shadow(0 5px 5px rgba(2,37,79,.22))}
+.v-c2 .steps{position:absolute;left:18px;right:18px;top:44px;display:flex;justify-content:space-between}
+.v-c2 .st{position:relative;width:92px;display:flex;flex-direction:column;align-items:center}
+.v-c2 .st .im{position:relative;width:92px;height:108px;margin-top:-14px}
+.v-c2 .st .n{display:grid;place-items:center;width:22px;height:22px;border-radius:11px;background:«acento»;color:«tile»;font:700 12px/1 'Neue Montreal',Mulish,sans-serif;margin-top:4px}
+.v-c2 .st .c{margin-top:6px;font-size:13px;line-height:17px;color:«titulo»;text-align:center;font-weight:600}
+.v-c2 .ondas{position:absolute;right:-4px;top:58px;width:22px;height:22px;fill:none;stroke:«acento»;stroke-width:2.2;stroke-linecap:round}
+.v-c2 .nota{position:absolute;left:30px;top:6px;width:30px;height:30px;fill:none;stroke:«acento»;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v-c2 .gal .ped{position:absolute;width:44px;height:12px;border-radius:50%;background:«curva»}
+.v-c2 .gal .gf{position:absolute;width:58px;height:92px;border-radius:14px;transition:transform 100ms ease-out}
+.v-c2 .gal .gf:active{transform:scale(.94)}
+.v-c2 .gal .gf img{position:absolute;filter:drop-shadow(0 4px 4px rgba(2,37,79,.22))}
+.v-c2 .buy{background:#F5F1E8}
+.v-c2 .buy .tx b{color:#02254F}
+.v-c2 .buy .tx .p{color:#4A6786}
+.v-c2 .buy .btn{position:absolute;left:18px;bottom:18px;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:18px;background:#02254F;color:#FFFFFF;font:700 14px 'Neue Montreal',Mulish,sans-serif}
+.v-c2 .buy .art{position:absolute;inset:0;pointer-events:none}
+.v-c2 .dots{position:absolute;left:0;right:0;top:322px;display:flex;justify-content:center;gap:6px}
+.v-c2 .dots i{width:6px;height:6px;border-radius:3px;background:«texto»;opacity:.3;transition:width 220ms ease-out,opacity 220ms ease-out,background 220ms}
+.v-c2 .dots i.on{width:18px;opacity:1;background:«acento»}
+'''
+
+JS_C2 = r'''
+const row=document.getElementById('tbxRow'), dots=[...sec.querySelectorAll('.dots i')], pages=[...row.querySelectorAll('.pg')];
+const f=fila(row,null);
+const pon=()=>{ const i=Math.round(row.scrollLeft/340); dots.forEach((d,j)=>d.classList.toggle('on',j===i)); };
+row.addEventListener('scroll',()=>requestAnimationFrame(pon),{passive:true});
+if(!RM){ sec.classList.add('pre'); alVer(()=>{ sec.classList.remove('pre'); f.entra(); }); }
+'''
+
+
+# ======================= C3 · Card de producto + estante =======================
+def _c3():
+    tiles = "".join(tile(f, i, 96) for i, f in enumerate(FIGS, start=2))
+    return ('<div class="prod"><button class="hit" id="tbxProd" data-id="what_is_theobox" data-pos="1" type="button" aria-label="TheoBox: screen-free Bible stories. Opens in your browser"></button>'
+            '<span class="blob"></span><span class="halo" style="left:6px;top:24px;width:190px;height:190px"></span>'
+            '<img class="bx" src="' + BOX + '" alt="" style="left:24px;top:50px;width:120px;height:120px"><span class="anillo lit" id="tbxRing" style="left:62px;top:77px;width:44px;height:20px"></span>'
+            '<img class="hl" id="hfA" alt=""><img class="hl" id="hfB" alt="">'
+            '<div class="tx"><span class="tbx-new">' + B.ESTRELLA + 'New</span><b>TheoBox</b><span class="p">Screen-free Bible stories. Place a Theoling on top and its story begins.</span>'
+            '<button class="tbx-shop" id="tbxShop" type="button" aria-label="Shop now. Opens in your browser">Shop now<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button></div></div>'
+            '<div class="sh"><b>Meet the Theolings</b><span>9 figures</span></div>'
+            '<div class="fila" id="tbxRow">' + tiles + '</div>')
+
+
+ESTILOS_C3 = '''
+.v-c3 .prod{position:absolute;left:16px;top:14px;width:358px;height:184px;border-radius:24px;background:«tile»;box-shadow:«sombra»;overflow:visible}
+.v-c3 .prod .hit{position:absolute;inset:0;border-radius:inherit;z-index:1;transition:background 100ms}
+.v-c3 .prod .hit:active{background:rgba(2,37,79,.04)}
+.v-c3 .prod .blob{position:absolute;left:0;bottom:0;width:190px;height:96px;border-radius:0 0 0 24px;background:radial-gradient(ellipse 100% 100% at 30% 100%,«curva» 55%,transparent 56%);pointer-events:none}
+.v-c3 .prod .bx{position:absolute;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
+.v-c3 .prod .tx{position:absolute;left:170px;top:16px;width:172px;pointer-events:none;z-index:2}
+.v-c3 .prod .tx .tbx-new{margin-bottom:2px}
+.v-c3 .prod .tx b{display:block;font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:28px;line-height:32px;letter-spacing:-.5px;color:«titulo»}
+.v-c3 .prod .tx .p{display:block;margin-top:4px;font-size:13px;line-height:18px;color:«texto»}
+#tbx.v-c3 .tbx-shop{margin-top:12px;pointer-events:auto}
+.v-c3 .sh{position:absolute;left:16px;right:16px;top:208px;display:flex;justify-content:space-between;align-items:baseline;pointer-events:none;z-index:3}
+.v-c3 .sh b{font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:15px;color:«titulo»}
+.v-c3 .sh span{font-size:13px;color:«texto»}
+.v-c3 .fila{top:200px;gap:8px;padding:48px 16px 6px}
+.v-c3 .fila .tbx-card{width:84px}
+.v-c3 .fila .sq{height:80px;border-radius:18px}
+'''
+
+JS_C3 = r'''
+const MET=__MET__, row=document.getElementById('tbxRow');
+const pon=heroe(document.getElementById('hfA'),document.getElementById('hfB'),document.getElementById('tbxRing'),100,84,91,MET);
+const f=fila(row,id=>pon(id));
+document.getElementById('tbxProd').addEventListener('click',()=>{ const p=props('what_is_theobox',1); console.info('eng_theobox_carousel_what_is_theobox_click',p); abrir(); });
+if(RM){ pon('jesus'); } else { sec.classList.add('pre'); alVer(()=>{ sec.classList.remove('pre'); pon('jesus'); f.entra(); }); }
+'''
+
+
+# ======================= C4 · Theoling + TheoBox = historia =======================
+def _c4():
+    tiles = "".join(tile(f, i, 116) for i, f in enumerate(FIGS, start=1))
+    return ('<div class="eq" aria-label="Pick a Theoling, place it on TheoBox, hear its Bible story" role="img">'
+            '<span class="halo" style="left:6px;top:-6px;width:92px;height:92px"></span><img class="hl" id="hfA" alt=""><img class="hl" id="hfB" alt="">'
+            '<span class="op" style="left:96px">+</span>'
+            '<img class="bx" src="' + BOX + '" alt="" style="left:122px;top:8px;width:90px;height:90px"><span class="anillo" id="tbxRing" style="left:150px;top:28px;width:34px;height:16px"></span>'
+            '<span class="op" style="left:218px">=</span>'
+            '<span class="res" id="tbxRes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.5 4 4.8v12.6c3.6-.3 6.2.2 8 1.7 1.8-1.5 4.4-2 8-1.7V4.8c-3.6-.3-6.2.2-8 1.7Z"/><path d="M12 6.5v12.6"/></svg></span>'
+            '<span class="lbl" style="left:2px">Pick a Theoling</span><span class="lbl" style="left:117px">Place it on TheoBox</span><span class="lbl" style="left:244px">Hear its Bible story</span></div>'
+            '<div class="fila" id="tbxRow">' + tiles + '</div>')
+
+
+ESTILOS_C4 = '''
+.v-c4 .eq{position:absolute;left:16px;top:80px;width:358px;height:128px}
+.v-c4 .eq .op{position:absolute;top:34px;width:24px;text-align:center;font:700 26px/30px 'Neue Montreal',Mulish,sans-serif;color:«acento»}
+.v-c4 .eq .bx{position:absolute;filter:drop-shadow(0 8px 10px rgba(2,37,79,.2))}
+.v-c4 .eq .res{position:absolute;left:254px;top:12px;width:80px;height:80px;border-radius:50%;background:«curva»;display:grid;place-items:center;transition:transform 200ms cubic-bezier(.2,.7,.2,1)}
+.v-c4 .eq .res.pulse{transform:scale(1.08)}
+.v-c4 .eq .res svg{width:36px;height:36px;fill:none;stroke:«titulo»;stroke-width:1.8;stroke-linejoin:round}
+.v-c4 .eq .lbl{position:absolute;top:104px;width:100px;text-align:center;font-size:12px;line-height:15px;font-weight:600;color:«titulo»}
+.v-c4 .fila{top:204px;gap:10px;padding:30px 16px 6px}
+.v-c4 .fila .tbx-card{width:104px}
+.v-c4 .fila .sq{height:96px}
+'''
+
+JS_C4 = r'''
+const MET=__MET__, row=document.getElementById('tbxRow'), res=document.getElementById('tbxRes');
+const pon=heroe(document.getElementById('hfA'),document.getElementById('hfB'),document.getElementById('tbxRing'),84,52,96,MET,()=>{ res.classList.add('pulse'); setTimeout(()=>res.classList.remove('pulse'),220); });
+const f=fila(row,id=>pon(id));
+if(RM){ pon('jesus'); } else { sec.classList.add('pre'); alVer(()=>{ sec.classList.remove('pre'); pon('jesus'); f.entra(); }); }
+'''
+
+
+# ======================= D1 · Colección (propuesta McFly, rediagramada) =======================
+# 11 cards con los mismos card_id y posiciones que A: cómo funciona → los 9 Theolings → llévala a casa.
+# Cada Theoling dice quién es en su historia, para que se lea "figura + parlante = historia" y no "muñeco suelto".
+# Jerarquía de botones: un solo botón principal (azul oscuro) en la card final; el resto son botones suaves teñidos.
+NOMBRE_D1 = dict(CORTO, theodore="Theodore", archangel_michael="St. Michael")
+# una línea por figura (borrador para Contenido)
+LINEA_D1 = {"jesus": "Welcomes the little children", "theodore": "Theo's faithful donkey friend",
+            "david": "Trusts God and faces Goliath", "noah": "Builds the ark and trusts God",
+            "good_shepherd": "Seeks the one lost sheep", "mary": "Says yes to God",
+            "joseph": "Keeps the Holy Family safe", "baby_jesus": "Born for us in Bethlehem",
+            "archangel_michael": "Defends God's people"}
+FLECHA = '<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>'
+
+
+def _d1():
+    H = 140                                              # alto visible de cada figura (igual para las 9)
+    cards = ['<button class="tbx-card dc wide ctx" data-id="lifestyle" data-pos="1" data-dest="theobox_web" aria-label="How TheoBox works: place a figure and its Bible story begins. Opens in your browser">'
+             '<span class="ph"><img src="assets/theobox/theobox-paso2-coloca.webp" alt=""><span class="eb">How it works</span></span>'
+             '<span class="tx"><b class="nm">Place a figure.<br>The story begins.</b><span class="hs">Screen-free Bible stories, prayers and songs.</span>'
+             '<span class="sb">See how it works' + FLECHA + '</span></span></button>']
+    for i, f in enumerate(FIGS, start=2):
+        k, pie = MET_C1[f]
+        cards.append(f'<button class="tbx-card fig dc" data-id="{f}" data-pos="{i}" data-dest="theobox_web" aria-label="{LARGO[f]}, Theoling figure: {LINEA_D1[f]}. Opens in your browser">'
+                     f'<span class="sq"><span class="bg"><span class="cv"></span></span>'
+                     f'<img class="fg" data-k="{k}" style="height:{H}px;bottom:{round(12 - (1 - pie) * H)}px;transform-origin:50% {round(pie * 100)}%" src="{fig(f)}" alt="" draggable="false"></span>'
+                     f'<span class="tx"><b class="nm">{NOMBRE_D1[f]}</b><span class="hs">{LINEA_D1[f]}</span><span class="sb">See figure{FLECHA}</span></span></button>')
+    cx, base = 112, 142
+    top_caja = base - 112
+    cards.append('<button class="tbx-card dc wide home" data-id="complete_box" data-pos="11" data-dest="theobox_web" aria-label="Bring TheoBox home. Choose your TheoBox. Opens in your browser">'
+                 '<span class="pr"><span class="halo" style="left:22px;top:-6px;width:180px;height:156px"></span>'
+                 f'<img class="bxh" src="{BOX}" alt="" style="left:{cx - 56}px;top:{top_caja}px;width:112px;height:112px">'
+                 f'<span class="anillo" style="opacity:1;left:{cx - 19}px;top:{top_caja + 27}px;width:38px;height:17px"></span>'
+                 f'<img class="fh" src="{fig("jesus")}" alt="" style="{coloca("jesus", 66, cx, top_caja + 39)}">'
+                 f'<img class="fh" src="{fig("theodore")}" alt="" style="{coloca("theodore", 76, 38, base + 2)}">'
+                 f'<img class="fh" src="{fig("noah")}" alt="" style="{coloca("noah", 76, 188, base + 2)}"></span>'
+                 '<span class="tx"><b class="nm">Bring TheoBox home</b><span class="hs">Start your family\'s collection.</span>'
+                 '<span class="btn">Choose your TheoBox' + FLECHA + '</span></span></button>')
+    return '<div class="fila" id="tbxRow">' + "".join(cards) + '</div>'
+
+
+ESTILOS_D1 = '''
+.v-d1 .fila{top:84px;gap:10px;padding:6px 16px 20px}
+#tbx.v-d1 .fila .tbx-card.dc{display:flex;flex-direction:column;width:148px;height:288px;border-radius:22px;background:«tile»;box-shadow:«sombra»;text-align:left;overflow:visible;padding:0;border:0;font:inherit;touch-action:manipulation}
+#tbx.v-d1 .fila .tbx-card.dc:focus-visible{outline:2px solid «acento»;outline-offset:3px}
+#tbx.v-d1 .fila .tbx-card.wide{width:236px}
+.v-d1 .dc .sq{flex:none;height:150px;margin:6px 6px 0;border-radius:17px}
+.v-d1 .dc .bg{background:«onda»;box-shadow:none}
+.v-d1 .dc .cv{left:-20px;right:-20px;bottom:-66px;height:106px}
+.v-d1 .dc .fg{filter:drop-shadow(0 5px 5px rgba(2,37,79,.2))}
+.v-d1 .dc .tx{flex:1;display:flex;flex-direction:column;padding:12px 12px 14px 14px}
+.v-d1 .dc .nm{font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:17px;line-height:20px;letter-spacing:-.2px;color:«titulo»;white-space:nowrap}
+.v-d1 .dc .hs{margin-top:4px;font-size:13px;line-height:17px;color:«texto»;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-d1 .dc .sb{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px 0 13px;border-radius:16px;background:color-mix(in srgb,«acento» 14%,transparent);color:«titulo»;font:700 13px/1 'Neue Montreal',Mulish,sans-serif;white-space:nowrap;transition:background 120ms ease-out}
+#tbx.v-d1 .fila .tbx-card.dc:active .sb{background:color-mix(in srgb,«acento» 24%,transparent)}
+.v-d1 .dc .sb .fl{color:«acento»}
+.v-d1 .dc .fl{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.v-d1 .ctx .ph{position:relative;flex:none;height:150px;margin:6px 6px 0;border-radius:17px;overflow:hidden}
+.v-d1 .ctx .ph img{width:100%;height:100%;object-fit:cover;object-position:32% 44%;transform:scale(1.12);transform-origin:32% 44%}
+.v-d1 .ctx .eb{position:absolute;left:10px;top:10px;height:26px;padding:0 11px;display:flex;align-items:center;border-radius:13px;background:rgba(255,255,255,.94);color:#00516D;font:700 12px/1 'Neue Montreal',Mulish,sans-serif;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,8,43,.12)}
+.v-d1 .ctx .nm,.v-d1 .home .nm{font-size:18px;line-height:21px}
+#tbx.v-d1 .fila .tbx-card.home{background:#F5F1E8}
+.v-d1 .home .pr{position:relative;flex:none;height:150px;margin:6px 6px 0;border-radius:17px;overflow:visible;background:radial-gradient(ellipse 90% 46% at 50% 104%,#EADFC6 62%,transparent 63%)}
+.v-d1 .home .pr img{position:absolute;filter:drop-shadow(0 4px 4px rgba(2,37,79,.22))}
+.v-d1 .home .pr .bxh{filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
+.v-d1 .home .halo{background:radial-gradient(closest-side,rgba(255,206,110,.55),rgba(255,236,180,0))}
+.v-d1 .home .nm{color:#02254F}
+.v-d1 .home .hs{color:#4A6786}
+.v-d1 .home .btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 18px;border-radius:20px;background:#02254F;color:#FFFFFF;font:700 14px/1 'Neue Montreal',Mulish,sans-serif;white-space:nowrap;box-shadow:0 6px 14px rgba(2,37,79,.22);transition:transform 100ms ease-out}
+#tbx.v-d1 .fila .tbx-card.home:active .btn{transform:scale(.97)}
+'''
+
+JS_D1 = r'''
+const row=document.getElementById('tbxRow'), f=fila(row);
+if(!RM){ sec.classList.add('pre'); alVer(()=>{ sec.classList.remove('pre'); f.entra(); }); }
+'''

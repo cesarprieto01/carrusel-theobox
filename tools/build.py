@@ -1,7 +1,9 @@
 """Genera theobox.html y theobox-oscuro.html: el home actual de Theo con la sección TheoBox
 después de «Misiones Diarias». No toca index.html ni oscuro.html.
 Uso: python3 tools/build.py   (desde la raíz del repo)"""
-import re, pathlib
+import re, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import opcion_b, opcion_c
 
 AQUI = pathlib.Path(__file__).resolve().parent.parent  # repo root
 TOP = 800          # donde empezaba la card de Adviento
@@ -25,7 +27,7 @@ NOMBRES = {"jesus":"Jesus","theodore":"Theodore the Donkey","david":"David","noa
            "good_shepherd":"Jesus, the Good Shepherd","mary":"Mary","joseph":"Joseph",
            "baby_jesus":"Baby Jesus","archangel_michael":"Archangel Michael"}
 
-def seccion(c):
+def seccion(c, alto=ALTO):
     tiles = []
     tiles.append('<button class="tbx-card dbl" data-id="lifestyle" data-pos="1" data-dest="theobox_web" aria-label="How TheoBox works. Opens in your browser">'
                  '<span class="sq"><img class="ph" src="assets/theobox/theobox-paso2-coloca.webp" alt=""><span class="hsc"></span>'
@@ -39,8 +41,8 @@ def seccion(c):
                  '<span class="prod"><img class="sp" src="assets/theobox/theobox-frente.webp" alt=""><img class="f1" src="assets/theobox/fig-jesus.webp" alt="">'
                  '<img class="f3" src="assets/theobox/fig-theodore.webp" alt=""></span></span>'
                  '<span class="lb">Shop TheoBox<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span></button>')
-    return f'''<section id="tbx" aria-label="TheoBox" style="position: absolute; left: 0; top: {TOP}px; width: 390px; height: {ALTO}px; z-index: 2; padding-top: 31px; box-sizing: border-box">
-<svg class="tbx-onda" viewBox="0 0 390 {ALTO}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbxGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c['onda']}" stop-opacity="1"/><stop offset=".55" stop-color="{c['onda']}" stop-opacity=".6"/><stop offset="1" stop-color="{c['onda']}" stop-opacity="0"/></linearGradient></defs><path d="M0,16 C45,9 95,8 140,13 C190,19 250,20 300,13 C335,9 365,9 390,11 L390,{ALTO - 16} C350,{ALTO - 21} 300,{ALTO - 19} 255,{ALTO - 13} C205,{ALTO - 6} 130,{ALTO - 5} 80,{ALTO - 12} C50,{ALTO - 16} 25,{ALTO - 17} 0,{ALTO - 14} Z" fill="url(#tbxGrad)"/></svg><div class="tbx-h"><div class="tbx-tx"><span class="tbx-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1z"/></svg>New<svg class="s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1z"/></svg></span><h2>Meet TheoBox</h2><p>Place one of 9 Theolings on top and its Bible story begins.</p><button class="tbx-shop" id="tbxShop" type="button" aria-label="Shop now. Opens in your browser"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 7.6h11.4a1.6 1.6 0 0 1 1.58 1.35l1.5 9.5a2 2 0 0 1-1.98 2.3H5.2a2 2 0 0 1-1.98-2.3l1.5-9.5A1.6 1.6 0 0 1 6.3 7.6Z"/><path d="M8.7 7.6a3.3 3.3 0 0 1 6.6 0"/><path d="M9.2 10.6a2.8 2.8 0 0 0 5.6 0"/></svg>Shop now<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button></div>
+    return f'''<section id="tbx" aria-label="TheoBox" style="position: absolute; left: 0; top: {TOP}px; width: 390px; height: {alto}px; z-index: 2; padding-top: 31px; box-sizing: border-box">
+<svg class="tbx-onda" viewBox="0 0 390 {alto}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbxGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c['onda']}" stop-opacity="1"/><stop offset=".55" stop-color="{c['onda']}" stop-opacity=".6"/><stop offset="1" stop-color="{c['onda']}" stop-opacity="0"/></linearGradient></defs><path d="M0,16 C45,9 95,8 140,13 C190,19 250,20 300,13 C335,9 365,9 390,11 L390,{alto - 16} C350,{alto - 21} 300,{alto - 19} 255,{alto - 13} C205,{alto - 6} 130,{alto - 5} 80,{alto - 12} C50,{alto - 16} 25,{alto - 17} 0,{alto - 14} Z" fill="url(#tbxGrad)"/></svg><div class="tbx-h"><div class="tbx-tx"><span class="tbx-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1z"/></svg>New<svg class="s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1z"/></svg></span><h2>Meet TheoBox</h2><p>Place one of 9 Theolings on top and its Bible story begins.</p><button class="tbx-shop" id="tbxShop" type="button" aria-label="Shop now. Opens in your browser"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 7.6h11.4a1.6 1.6 0 0 1 1.58 1.35l1.5 9.5a2 2 0 0 1-1.98 2.3H5.2a2 2 0 0 1-1.98-2.3l1.5-9.5A1.6 1.6 0 0 1 6.3 7.6Z"/><path d="M8.7 7.6a3.3 3.3 0 0 1 6.6 0"/><path d="M9.2 10.6a2.8 2.8 0 0 0 5.6 0"/></svg>Shop now<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button></div>
 <div class="hero-box" id="heroBox" aria-hidden="true"><img class="bx" src="assets/theobox/theobox-frente.webp" alt=""><span class="gl"></span><img class="hf" id="heroFig" src="assets/theobox/fig-jesus.webp" alt=""></div></div>
 <div class="tbx-row" id="tbxRow">{''.join(tiles)}</div>
 </section>'''
@@ -173,23 +175,40 @@ document.getElementById('tbxShop').addEventListener('click',()=>{ const p={place
 })();
 </script>'''
 
-for nombre, c in TEMAS.items():
+# opción A (actual) y opción B (B2 escenario, B3 pop-out): cada una en su propia página, con el mismo home alrededor
+VARIANTES = ["a", "c1", "d1"]          # B2, B3, C2–C4 quedan en opcion_b/opcion_c pero ya no se publican
+def archivo(variante, nombre):
+    base = "theobox" if variante == "a" else "theobox-" + variante
+    return base + ("-oscuro" if nombre == "oscuro" else "") + ".html"
+
+for (nombre, c), variante in [(t, v) for t in TEMAS.items() for v in VARIANTES]:
     s = (AQUI / c["src"]).read_text()
+    ALTO_V = opcion_c.ALTOS.get(variante, ALTO); HV = ALTO_V + 24
     # baja todo lo que va desde la card de Adviento hacia abajo y alarga el home
     def baja(m):
         v = float(m.group(1))
-        return f"top: {v + H:g}px" if v >= TOP else m.group(0)
+        return f"top: {v + HV:g}px" if v >= TOP else m.group(0)
     s = re.sub(r"top: (\d+(?:\.\d+)?)px", baja, s)
     alto = re.search(r"height: (\d+)px; position: relative; overflow: hidden; background: (?:linear|#)", s)
     viejo = int(alto.group(1))
-    s = s.replace(f"height: {viejo}px; position: relative", f"height: {viejo + H}px; position: relative", 1)
-    s = s.replace(f"#C4E9F0 {viejo}px", f"#C4E9F0 {viejo + H}px")
+    s = s.replace(f"height: {viejo}px; position: relative", f"height: {viejo + HV}px; position: relative", 1)
+    s = s.replace(f"#C4E9F0 {viejo}px", f"#C4E9F0 {viejo + HV}px")
     # mete la sección justo antes del primer bloque que ahora empieza en TOP + H
-    i = s.index(f"top: {TOP + H}px")
+    i = s.index(f"top: {TOP + HV}px")
     i = s.rfind("<", 0, i)
-    s = s[:i] + seccion(c) + s[i:]
-    s = s.replace("</head>", estilos(c) + "\n</head>", 1)
-    s = s.replace("</body>", SCRIPT % (repr(NOMBRES).replace("'", '"'), repr([f for f, _ in FIGS]).replace("'", '"')) + "\n</body>", 1)
+    if variante in ("a", "c1"):          # C1 = la sección A con la galería grande
+        sec = seccion(c, ALTO_V).replace('<section id="tbx"', f'<section id="tbx" class="v-{variante}"', 1)
+        s = s[:i] + (opcion_c.c1_ordena(sec) if variante == "c1" else sec) + s[i:]
+        s = s.replace("</head>", estilos(c) + (opcion_c.estilos_c1(c) if variante == "c1" else "") + "\n</head>", 1)
+        s = s.replace("</body>", SCRIPT % (repr(NOMBRES).replace("'", '"'), repr([f for f, _ in FIGS]).replace("'", '"')) + (opcion_c.JS_C1 if variante == "c1" else "") + "\n</body>", 1)
+    elif variante in opcion_c.VARIANTES:
+        s = s[:i] + opcion_c.seccion(variante, c, TOP, ALTO_V) + s[i:]
+        s = s.replace("</head>", opcion_c.estilos(variante, c) + "\n</head>", 1)
+        s = s.replace("</body>", opcion_c.script(variante) + "\n</body>", 1)
+    else:
+        s = s[:i] + opcion_b.seccion(variante, c, TOP, ALTO) + s[i:]
+        s = s.replace("</head>", opcion_b.estilos(variante, c) + "\n</head>", 1)
+        s = s.replace("</body>", opcion_b.script(variante) + "\n</body>", 1)
 
     # ===== dentro de un celular: pantalla de 390 × 844 que se desplaza por dentro =====
     fondo = "#D8F6F8" if nombre == "claro" else "#00082B"
@@ -247,13 +266,24 @@ for nombre, c in TEMAS.items():
     s = s.replace('<html lang="es">', '<html lang="en">', 1)
 
     # ===== botón para cambiar de tema (fuera del teléfono), conserva el scroll =====
-    otro = "theobox-oscuro.html" if nombre == "claro" else "theobox.html"
+    otro = archivo(variante, "oscuro" if nombre == "claro" else "claro")
     etiqueta = "Dark mode" if nombre == "claro" else "Light mode"
     boton = f"""<button id="temaBtn" type="button" style="position:fixed;top:20px;right:20px;z-index:100;height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(2,37,79,.15);background:{'#02254F' if nombre=='claro' else '#FCFBF7'};color:{'#FFFFFF' if nombre=='claro' else '#02254F'};font:700 15px 'Neue Montreal',Mulish,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(2,37,79,.18)">{etiqueta}</button>
 <script>(()=>{{const t=document.querySelector('.pantalla .telefono');const q=new URLSearchParams(location.search);const y=+q.get('y')||0;if(t&&y)requestAnimationFrame(()=>t.scrollTop=y);
 document.getElementById('temaBtn').addEventListener('click',()=>{{location.href='{otro}?y='+Math.round(t?t.scrollTop:0)}});}})();</script>"""
     dev = '<link rel="stylesheet" href="theobox-dev.css"><button id="devBtn" type="button" title="Developer mode (Shift+D)">&lt;/&gt; Dev</button><script src="theobox-dev.js" defer></script>'
-    s = s.replace("</body>", boton + dev + "\n</body>", 1)
+    # switch A / B2 / B3 (fuera del teléfono), conserva tema y scroll
+    ops = [("a", "A", "Current"), ("c1", "C1", "A + big gallery"), ("d1", "D1", "Collection")]
+    claro = nombre == "claro"
+    sw = ('<nav id="varSw" aria-label="Design option"><style>#varSw{position:fixed;top:20px;left:20px;z-index:100;display:flex;gap:4px;padding:4px;border-radius:24px;'
+          + ('background:#FFFFFF;border:1px solid rgba(2,37,79,.12)' if claro else 'background:#0C244C;border:1px solid rgba(255,255,255,.12)')
+          + ';box-shadow:0 6px 16px rgba(2,37,79,.18);font:700 14px "Neue Montreal",Mulish,sans-serif}#varSw .nm{display:flex;align-items:center;padding:0 12px 0 8px;font-weight:500;opacity:.7}#varSw a{display:flex;align-items:center;height:36px;padding:0 12px;border-radius:18px;text-decoration:none;color:'
+          + ('#02254F' if claro else '#FFFFFF') + ';transition:background 160ms ease-out}#varSw a[aria-current]{background:' + ('#02254F;color:#FFFFFF' if claro else '#FCFBF7;color:#02254F')
+          + '}@media (max-width:440px){#varSw{top:auto;bottom:104px;left:12px;font-size:12px}#varSw a{height:30px;padding:0 8px}#varSw .nm{display:none}}</style>'
+          + "".join(f'<a href="{archivo(v, nombre)}" title="{n}"' + (' aria-current="page"' if v == variante else '') + f'>{t}</a>' for v, t, n in ops)
+          + '<span class="nm">' + next(n for v, t, n in ops if v == variante) + '</span>'
+          + "</nav><script>document.querySelectorAll('#varSw a').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector('.pantalla .telefono');e.preventDefault();location.href=a.getAttribute('href')+'?y='+Math.round(t?t.scrollTop:0)}));</script>")
+    s = s.replace("</body>", boton + sw + dev + "\n</body>", 1)
     s = re.sub(r"<title>.*?</title>", f"<title>Theo Home with TheoBox ({'light' if nombre=='claro' else 'dark'})</title>", s, 1)
-    (AQUI / c["out"]).write_text(s)
-    print("ok", c["out"], viejo, "->", viejo + H)
+    (AQUI / archivo(variante, nombre)).write_text(s)
+    print("ok", archivo(variante, nombre), viejo, "->", viejo + HV)

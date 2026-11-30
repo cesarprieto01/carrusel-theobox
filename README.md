@@ -31,6 +31,18 @@ Units: **1 pt = 1 CSS px** on the 390 × 844 pt phone.
 
 ---
 
+## Options in exploration (bigger Theolings + context)
+
+Asked by Francisco on 2026-11-30: the figures are the most eye-catching part and look too small. The goal is still to sell the speaker; families love the Theolings and buy them as extras, so they also read as a gallery. Switch between options with the **A · C1 · D1** control at the top-left (keeps theme and scroll).
+
+| Option | Page | Idea |
+| --- | --- | --- |
+| A · Current | `theobox.html` | Current design (unchanged) |
+| C1 · A + big gallery | `theobox-c1.html` | Option A's header as is (what it is + Shop now, speaker with the Theoling on its ring). Row: **How it works** card exactly as in A (photo + Learn more) → the 9 Theolings at the same size (196 pt, ~2.4× A; St. Michael compensated for his wings) coming out of their cards → **Bring TheoBox home** card ("The Bible story speaker", the speaker with Jesus on its ring, Choose yours; everything stays inside the card). The Theoling on the speaker is the first one in the row; it hops when the row stops and the speaker shows that character's own visual music notes (no sound). Section is 400 pt (+60). Same `card_id`s and positions as A. |
+| D1 · Collection | `theobox-d1.html` | Redesign of the McFly Product Lab draft: A's header, then 11 tall product cards (148 × 288 pt; first and last 236 pt). **How it works** (real photo, "Place a figure. The story begins.", "Screen-free Bible stories, prayers and songs.", *See how it works*) → each Theoling with its name, one line about who it is in its story and a soft *See figure* button → **Bring TheoBox home** (speaker with Jesus on the ring, Theodore and Noah, "Start your family's collection.", the only dark primary button *Choose your TheoBox*). Same `card_id`s and positions as A. Section is 400 pt. |
+
+Motion follows Apple's fluid-interface rules (springs, interruptible, *Reduce Motion* removes it). Analytics are the same events and `card_id`s as A, with `creative_version` = `v1` (A) / `c1` / `d1`. Copy (Theoling one-liners, "The Bible story speaker", "Bible stories, prayers & songs") is a draft for Content to review. Built by `tools/opcion_c.py` (shared pieces in `tools/opcion_b.py`; earlier explorations B2, B3, C2–C4 are still in that code but no longer published).
+
 ## What the section does
 
 Placed **right after Daily Missions** on Today (the Advent card and everything below moved down; nothing else in the home changed).
@@ -86,6 +98,8 @@ vercel.json                          "/" → theobox.html
 python3 tools/build.py          # only if you changed tools/build.py
 python3 -m http.server 5208     # then open http://localhost:5208/theobox.html
 ```
+
+**Detail check:** `tools/revisa-detalles.js` lists clipped or hidden text and figures that are cut off or leave their card (it measures the visible pixels, not the image box). Paste it in the browser console on any page, or `eval` it after scrolling the row.
 
 ### Try it on an iPhone (Expo Go)
 
