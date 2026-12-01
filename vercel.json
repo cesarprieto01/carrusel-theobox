@@ -1,3 +1,39 @@
 {
-  "redirects": [{ "source": "/", "destination": "/theobox.html", "permanent": false }]
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/theobox.html",
+      "permanent": false
+    },
+    {
+      "source": "/theobox-c1.html",
+      "destination": "/theobox-b.html",
+      "permanent": false
+    },
+    {
+      "source": "/theobox-c1-oscuro.html",
+      "destination": "/theobox-b-oscuro.html",
+      "permanent": false
+    },
+    {
+      "source": "/theobox-c1b.html",
+      "destination": "/theobox-c.html",
+      "permanent": false
+    },
+    {
+      "source": "/theobox-c1b-oscuro.html",
+      "destination": "/theobox-c-oscuro.html",
+      "permanent": false
+    },
+    {
+      "source": "/theobox-d1.html",
+      "destination": "/theobox-d.html",
+      "permanent": false
+    },
+    {
+      "source": "/theobox-d1-oscuro.html",
+      "destination": "/theobox-d-oscuro.html",
+      "permanent": false
+    }
+  ]
 }

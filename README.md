@@ -4,7 +4,7 @@ Interactive prototype of the **TheoBox** promotional section for the Theo app's 
 
 - **Live prototype:** https://theo-home-theobox.vercel.app
 - **Developer mode (inspect + download assets):** https://theo-home-theobox.vercel.app/theobox.html?dev
-- Light: `theobox.html` · Dark: `theobox-oscuro.html`
+- Options: **A** `theobox.html` (current) · **B** `theobox-b.html` · **C** `theobox-c.html` · **D** `theobox-d.html`. Add `-oscuro` for dark (e.g. `theobox-c-oscuro.html`).
 
 > This is a **design prototype in HTML**, not production code. Use it as the visual and behavioural spec; build it natively with Theo's design system.
 
@@ -33,15 +33,18 @@ Units: **1 pt = 1 CSS px** on the 390 × 844 pt phone.
 
 ## Options in exploration (bigger Theolings + context)
 
-Asked by Francisco on 2026-11-30: the figures are the most eye-catching part and look too small. The goal is still to sell the speaker; families love the Theolings and buy them as extras, so they also read as a gallery. Switch between options with the **A · C1 · D1** control at the top-left (keeps theme and scroll).
+Asked by Francisco on 2026-11-30: the figures are the most eye-catching part and look too small. The goal is still to sell the speaker; families love the Theolings and buy them as extras, so they also read as a gallery. Switch between options with the **A · B · C · D** control at the top-left (keeps theme and scroll).
 
 | Option | Page | Idea |
 | --- | --- | --- |
-| A · Current | `theobox.html` | Current design (unchanged) |
-| C1 · A + big gallery | `theobox-c1.html` | Option A's header as is (what it is + Shop now, speaker with the Theoling on its ring). Row: **How it works** card exactly as in A (photo + Learn more) → the 9 Theolings at the same size (196 pt, ~2.4× A; St. Michael compensated for his wings) coming out of their cards → **Bring TheoBox home** card ("The Bible story speaker", the speaker with Jesus on its ring, Choose yours; everything stays inside the card). The Theoling on the speaker is the first one in the row; it hops when the row stops and the speaker shows that character's own visual music notes (no sound). Section is 400 pt (+60). Same `card_id`s and positions as A. |
-| D1 · Collection | `theobox-d1.html` | Redesign of the McFly Product Lab draft: A's header, then 11 tall product cards (148 × 288 pt; first and last 236 pt). **How it works** (real photo, "Place a figure. The story begins.", "Screen-free Bible stories, prayers and songs.", *See how it works*) → each Theoling with its name, one line about who it is in its story and a soft *See figure* button → **Bring TheoBox home** (speaker with Jesus on the ring, Theodore and Noah, "Start your family's collection.", the only dark primary button *Choose your TheoBox*). Same `card_id`s and positions as A. Section is 400 pt. |
+| A · Current design | `theobox.html` | Current design (unchanged) |
+| B · Big Theolings | `theobox-b.html` | Option A's header as is (what it is + Shop now, speaker with the Theoling on its ring). Row: **How it works** card without the cropped photo or a second speaker: Theodore (the mascot) comes out of the top like the other figures and, when the card comes into view, his music notes appear ("Place a Theoling on TheoBox and hear its Bible story.", Learn more) → the 9 Theolings at the same size (196 pt, ~2.4× A; St. Michael compensated for his wings) coming out of their cards → **Bring TheoBox home** card ("The Bible story speaker", the speaker with Jesus on its ring, Choose yours; everything stays inside the card). The Theoling on the speaker is the first one in the row; it hops when the row stops and the speaker shows that character's own visual music notes (no sound). Section is 400 pt (+60). Same `card_id`s and positions as A. |
+| C · Speaker first | `theobox-c.html` | B without A's header block. ✦ New ✦ **Meet TheoBox** stays fixed above the row (it does not scroll). The first and last cards share one pattern: the TheoBox speaker on the left with a Theoling on its ring, coming out of the top of the card to the same height as the other Theolings' heads, and the text on the right. First card: Theodore on the speaker, "Place a Theoling on top and its Bible story begins." and **Shop now** (same `eng_theobox_section_shop_now_click`; tapping the card does the same); when it comes into view Theodore drops onto the ring and the ring lights up. Both speakers send up a soft stream of music notes while their card is on screen (teal for Theodore, gold for Jesus; no sound, off with Reduce Motion). The figures stand on the speaker's centre button. Last card: Jesus on the speaker, "Bring TheoBox home", "The Bible story speaker", *Choose yours*. There is no `lifestyle` card; the rest keeps A's `card_id`s and positions (2–11). Section is 305 pt (−35 vs A). |
+| D · Collection | `theobox-d.html` | Redesign of the McFly Product Lab draft: A's header, then 11 tall product cards (148 × 288 pt; first and last 236 pt). **How it works** (real photo, "Place a figure. The story begins.", "Screen-free Bible stories, prayers and songs.", *See how it works*) → each Theoling with its name, one line about who it is in its story and a soft *See figure* button → **Bring TheoBox home** (speaker with Jesus on the ring, Theodore and Noah, "Start your family's collection.", the only dark primary button *Choose your TheoBox*). Same `card_id`s and positions as A. Section is 400 pt. |
 
-Motion follows Apple's fluid-interface rules (springs, interruptible, *Reduce Motion* removes it). Analytics are the same events and `card_id`s as A, with `creative_version` = `v1` (A) / `c1` / `d1`. Copy (Theoling one-liners, "The Bible story speaker", "Bible stories, prayers & songs") is a draft for Content to review. Built by `tools/opcion_c.py` (shared pieces in `tools/opcion_b.py`; earlier explorations B2, B3, C2–C4 are still in that code but no longer published).
+Old links keep working: `theobox-c1.html` → B, `theobox-c1b.html` → C, `theobox-d1.html` → D (redirects in `vercel.json`). In the code the options are still `c1` / `c1b` / `d1` (`tools/build.py`, `PUBLICO` maps them to the public names).
+
+Motion follows Apple's fluid-interface rules (springs, interruptible, *Reduce Motion* removes it). Analytics are the same events and `card_id`s as A, with `creative_version` = `v1` (A) / `b` / `c` / `d`. Copy (Theoling one-liners, "The Bible story speaker", "Bible stories, prayers & songs") is a draft for Content to review. Built by `tools/opcion_c.py` (shared pieces in `tools/opcion_b.py`; earlier explorations B2, B3, C2–C4 are still in that code but no longer published).
 
 ## What the section does
 
@@ -82,14 +85,17 @@ In the prototype the events are printed to the browser console.
 ## Repository
 
 ```
-theobox.html / theobox-oscuro.html   the Today screen with the section (light / dark) — generated
+theobox.html / theobox-oscuro.html   option A, the Today screen with the section (light / dark) — generated
+theobox-b|c|d[-oscuro].html          options B, C and D — generated
 theobox-dev.js / theobox-dev.css     developer mode (inspector, distances, downloads, panel)
 assets/theobox/                      images used by the section (WebP)
 assets/theobox/dev/                  handoff assets: transparent PNGs @2x/@3x
 source/home-light.html, home-dark.html   the current Theo home this is inserted into
-tools/build.py                       rebuilds both pages from source/ (python3 tools/build.py)
+tools/build.py                       rebuilds every page from source/ (python3 tools/build.py)
+tools/opcion_c.py, opcion_b.py       options B, C and D (opcion_b holds shared pieces)
+tools/revisa-detalles.js             flags clipped text and figures that leave their card
 expo-viewer/                         Expo Go app that opens the live prototype full screen
-vercel.json                          "/" → theobox.html
+vercel.json                          "/" → theobox.html, old option links → new ones
 ```
 
 ### Run locally

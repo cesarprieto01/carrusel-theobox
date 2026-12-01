@@ -9,7 +9,7 @@ import json
 import opcion_b as B
 
 VARIANTES = ["c2", "c3", "c4", "d1"]          # C1 se arma desde la sección A en build.py
-ALTOS = {"c1": 400, "d1": 400}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
+ALTOS = {"c1": 400, "c1b": 305, "d1": 400}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
 FIGS, MET, CORTO, LARGO, EXT = B.FIGS, B.MET, B.CORTO, B.LARGO, B.EXT
 BOX = "assets/theobox/theobox-frente.webp"
 fig = lambda f: f"assets/theobox/fig-{f}.webp"
@@ -35,16 +35,126 @@ MET_C1 = {f: (round(k * (1.16 if f == "archangel_michael" else 1), 3), pie) for 
 
 
 def c1_ordena(html):
-    """Mismo orden que A: How it works (la card de A tal cual), los 9 Theolings y Bring TheoBox home al final.
-    Solo la card final se rediseña: el parlante con Jesus sobre el aro, para que se lea que se vende la TheoBox."""
+    """Mismo orden que A: How it works, los 9 Theolings y Bring TheoBox home al final.
+    How it works muestra la mecánica (Theoling que baja al aro del parlante); la final, el parlante con Jesus para vender la TheoBox."""
     import re
     fin = ('<button class="tbx-card dbl home" data-id="complete_box" data-pos="11" data-dest="theobox_web" aria-label="Bring TheoBox home: the speaker and its Theolings. Choose yours. Opens in your browser">'
            '<span class="sq"><span class="tx"><b>Bring<br>TheoBox home</b><span class="p">The Bible story speaker</span><span class="btn">Choose yours' + EXT + '</span></span>'
            '<span class="halo2"></span><img class="hb" src="' + BOX + '" alt=""><span class="hr"></span>'
-           f'<img class="hf1" src="{fig("jesus")}" alt="" style="{coloca("jesus", 60, 202, 71)}"></span>'
+           f'<img class="hf1" src="{fig("jesus")}" alt="" style="{coloca("jesus", 60, 202, 80)}"></span>'
            '<span class="lb">Shop TheoBox' + EXT + '</span></button>')
+    # How it works: sin foto recortada. El parlante en el suelo de la card y un Theoling que sale por arriba,
+    # como las figuras; al verse la card, la figura baja al aro y este se enciende (así se explica cómo funciona)
+    # How it works: sin parlante (ya está en la cabecera) ni Jesus (es la card de al lado). Theodore, la mascota,
+    # sale por arriba como las figuras y, al verse la card, le salen sus notas: la figura "cuenta" su historia.
+    N8 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.2v11.1a3.4 3.4 0 1 0 2 3.1V8c2.1.5 3.9 1.8 4.6 4 .9-3.6-1.8-6.7-4.6-7.6V3.2z"/></svg>'
+    N2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.2 19 3.4v12.1a3.1 3.1 0 1 1-2-2.9V7.7l-7 1.8v8.1a3.1 3.1 0 1 1-2-2.9z"/></svg>'
+    ini = ('<button class="tbx-card dbl how" data-id="lifestyle" data-pos="1" data-dest="theobox_web" aria-label="How it works: place a Theoling on TheoBox and hear its Bible story. Opens in your browser">'
+           '<span class="sq"><span class="tx"><b>How it<br>works</b><span class="p">Place a Theoling on TheoBox and hear its Bible story.</span></span>'
+           f'<img class="hwf" src="{fig("theodore")}" alt="" style="{coloca("theodore", 196, 192, 130)}">'
+           f'<span class="nt1">{N8}</span><span class="nt2">{N2}</span><span class="nt3">{N8}</span></span>'
+           '<span class="lb">Learn more' + EXT + '</span></button>')
+    html = re.sub(r'<button class="tbx-card dbl" data-id="lifestyle".*?</button>', lambda m: ini, html, count=1, flags=re.S)
     html = re.sub(r'<button class="tbx-card dbl buy".*?</button>', lambda m: fin, html, count=1, flags=re.S)
     return html
+
+
+def c1b_ordena(html):
+    """C1B: C1 sin cabecera arriba. La primera pieza del carrusel presenta el producto:
+    título fijo (New · Meet TheoBox) sobre el carrusel y debajo una card con qué hace + Shop now y el parlante
+    a la derecha, con Theodore encima saliendo por arriba de la card. Al verse, Theodore baja al aro, el aro se enciende
+    y le salen sus notas: producto + cómo funciona en un vistazo. El parlante de la cabecera de A queda oculto para
+    que su script siga funcionando."""
+    import re
+    i = html.index('<div class="tbx-h">'); j = html.index('</div></div>', html.index('id="heroFig"')) + len('</div></div>')
+    cab = html[i:j]
+    k = cab.index('<div class="hero-box"'); heroe = cab[k:cab.index('</div>', cab.index('id="heroFig"')) + 6]
+    nuevo = cab[cab.index('<span class="tbx-new">'):cab.index('</span>', cab.index('class="s2"')) + 7]
+    html = html[:i] + '<div class="tbx-h" hidden>' + heroe + '</div>' + html[j:]
+    html = html.replace('padding-top: 31px; ', 'padding-top: 0; ', 1)
+    html = re.sub(r'<button class="tbx-card dbl how" data-id="lifestyle".*?</button>', '', html, count=1, flags=re.S)
+    N8 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.2v11.1a3.4 3.4 0 1 0 2 3.1V8c2.1.5 3.9 1.8 4.6 4 .9-3.6-1.8-6.7-4.6-7.6V3.2z"/></svg>'
+    N2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.2 19 3.4v12.1a3.1 3.1 0 1 1-2-2.9V7.7l-7 1.8v8.1a3.1 3.1 0 1 1-2-2.9z"/></svg>'
+    arriba = '<div class="tbx-top">' + nuevo + '<h2>Meet TheoBox</h2></div>'      # siempre visible: no se mueve con el carrusel
+    intro = ('<div class="tbx-intro">'
+             '<div class="ic" role="group" aria-label="TheoBox, the speaker that tells Bible stories">'
+             '<div class="tx"><p>Place a Theoling on top and its Bible story begins.</p>'
+             '<button class="tbx-shop" id="tbxShop" type="button" aria-label="Shop now. Opens in your browser">Shop now'
+             '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button></div>'
+             '<span class="ih"></span><img class="ib" src="' + BOX + '" alt=""><span class="ir"></span>'
+             '<img class="if" src="' + fig("theodore") + '" alt="" style="left:36.5px;top:-65px;width:119px;height:119px">'
+             '</div></div>')
+    fin = ('<button class="tbx-card dbl home" data-id="complete_box" data-pos="11" data-dest="theobox_web" aria-label="Bring TheoBox home: the speaker that tells Bible stories. Choose yours. Opens in your browser">'
+           '<span class="sq"><span class="hh"></span><img class="hb2" src="' + BOX + '" alt=""><span class="hr2"></span>'
+           '<img class="hf3" src="' + fig("jesus") + '" alt="" style="left:27.8px;top:-64px;width:112.4px;height:112.4px">'
+           '<span class="tx"><b>Bring<br>TheoBox home</b><span class="p">The Bible story speaker</span><span class="btn">Choose yours' + EXT + '</span></span></span>'
+           '<span class="lb">Shop TheoBox' + EXT + '</span></button>')
+    html = re.sub(r'<button class="tbx-card dbl home" data-id="complete_box".*?</button>', lambda m: fin, html, count=1, flags=re.S)
+    return html.replace('<div class="tbx-row" id="tbxRow">', arriba + '<div class="tbx-row" id="tbxRow">' + intro, 1)
+
+
+def estilos_c1b(c):
+    return "<style>" + B._pinta('''
+.v-c1b .tbx-h[hidden]{display:none}
+.v-c1b .tbx-top{position:relative;z-index:2;height:44px;padding:6px 16px 0 18px;box-sizing:border-box}
+.v-c1b .tbx-top .tbx-new{margin-bottom:2px}
+#tbx.v-c1b .tbx-row{padding-top:65px}   /* deja sitio a Theodore antes de bajar al aro */
+.v-c1b .tbx-intro{flex:0 0 330px;scroll-snap-align:start;align-self:flex-start;position:relative;z-index:1}
+.v-c1b .tbx-top h2{margin:0;font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:26px;line-height:28px;letter-spacing:-.5px;color:«titulo»}
+.v-c1b .ic{position:relative;height:160px;border-radius:22px;background:«tile»;box-shadow:«sombra»;cursor:pointer}
+.v-c1b .ic::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 60% 40% at 29% 112%,«curva» 64%,transparent 65%);pointer-events:none}
+.v-c1b .ic .tx{position:absolute;left:192px;top:16px;bottom:16px;width:126px;display:flex;flex-direction:column;justify-content:center;z-index:4}
+.v-c1b .ic p{margin:0;font-size:14px;line-height:19px;font-weight:600;color:«titulo»}
+#tbx.v-c1b .ic .tbx-shop{margin-top:14px;align-self:flex-start;height:38px;border-radius:19px;padding:0 13px 0 15px;white-space:nowrap}
+.v-c1b .ic .ih{position:absolute;left:4px;top:-46px;width:184px;height:184px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.45),rgba(255,236,180,0));pointer-events:none}
+.v-c1b .ic img{position:absolute;pointer-events:none}
+.v-c1b .ic .ib{left:6px;top:-28px;width:180px;height:180px;filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
+.v-c1b .ic .ir{position:absolute;left:66px;top:12.5px;width:60px;height:32px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,64,0) 48%,rgba(255,200,48,.95) 74%,rgba(255,206,64,0) 100%);box-shadow:0 0 14px 4px rgba(255,196,40,.45);filter:blur(1px);opacity:0;transition:opacity 260ms ease-out 360ms;z-index:2}
+.v-c1b .ic .if{z-index:3;transform:translateY(-8px);transition:transform 620ms cubic-bezier(.34,1.45,.6,1);filter:drop-shadow(0 6px 6px rgba(2,37,79,.22))}
+.v-c1b .ic.go .if{transform:none}
+.v-c1b .ic.go .ir{opacity:1}
+@media (prefers-reduced-motion: reduce){.v-c1b .ic .if,.v-c1b .ic .ir{transition:none}}
+.v-c1b .nota{position:absolute;z-index:5;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(2,37,79,.2))}
+.v-c1b .nota svg{display:block;width:100%;height:100%;fill:currentColor}
+.v-c1b .tbx-card.home{flex-basis:310px}
+.v-c1b .tbx-card.dbl.home .sq{overflow:visible}
+.v-c1b .home .sq::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 56% 40% at 27% 112%,#EADFC6 64%,transparent 65%);pointer-events:none}
+.v-c1b .home .tx{left:168px;width:132px;justify-content:center}
+.v-c1b .home .btn{margin-top:12px}
+.v-c1b .home .hh{position:absolute;left:4px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.5),rgba(255,236,180,0));pointer-events:none}
+.v-c1b .home .hb2{left:9px;top:-22px;width:150px;height:150px;z-index:1;filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
+.v-c1b .home .hr2{position:absolute;left:59px;top:11.6px;width:50px;height:27px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,64,0) 48%,rgba(255,200,48,.95) 74%,rgba(255,206,64,0) 100%);box-shadow:0 0 12px 3px rgba(255,196,40,.45);filter:blur(1px);z-index:2}
+.v-c1b .home .hf3{z-index:3}
+#tbx.v-c1b.pre .tbx-intro,#tbx.v-c1b.pre .tbx-top{opacity:0;transform:translateY(14px)}
+#tbx.v-c1b.go .tbx-intro,#tbx.v-c1b.go .tbx-top{animation:tbxUp 460ms cubic-bezier(.2,.7,.2,1) backwards}
+#tbx.v-c1b.done .tbx-intro,#tbx.v-c1b.done .tbx-top{animation:none}
+''', c) + "</style>"
+
+
+# C1B: al verse la card del producto, Theodore baja al aro, el aro se enciende y salen sus notas (una vez).
+# Tocar la card (fuera del botón) hace lo mismo que Shop now.
+JS_C1B = '''<script>
+(()=>{ const ic=document.querySelector('.v-c1b .ic'); if(!ic)return; const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(RM) ic.classList.add('go'); else { let tw=null; const ob=new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.6){ if(!tw) tw=setTimeout(()=>{ ic.classList.add('go'); ob.disconnect(); },500); } else { clearTimeout(tw); tw=null; } }),{threshold:[0,.6,1]}); ob.observe(ic); }
+  ic.addEventListener('click',e=>{ if(!e.target.closest('#tbxShop')) document.getElementById('tbxShop').click(); });
+  // notas que suben desde cada parlante mientras su card se ve (sin sonido); Theodore en turquesa, Jesus en dorado
+  if(RM) return;
+  const N8='M10 3.2v11.1a3.4 3.4 0 1 0 2 3.1V8c2.1.5 3.9 1.8 4.6 4 .9-3.6-1.8-6.7-4.6-7.6V3.2z', N2='M8 6.2 19 3.4v12.1a3.1 3.1 0 1 1-2-2.9V7.7l-7 1.8v8.1a3.1 3.1 0 1 1-2-2.9z';
+  // un flujo suave: una nota cada 0,6 s, alternando lados, que sale del aro y sube con un vaivén
+  function nota(host,ox,oy,cols,i){ const n=document.createElement('span'), lado=i%2?1:-1, t=18+(i%3)*3;
+    n.className='nota'; n.setAttribute('aria-hidden','true'); n.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(i%3===1?N2:N8)+'"/></svg>';
+    n.style.cssText='left:'+(ox+lado*(22+(i%4)*4)-t/2)+'px;top:'+(oy-t/2)+'px;width:'+t+'px;height:'+t+'px;color:'+cols[i%cols.length];
+    host.appendChild(n); const dx=lado*(10+(i%3)*5), up=58+(i%4)*6;
+    n.animate([{transform:'translate(0,6px) scale(.5) rotate(0deg)',opacity:0},{offset:.18,opacity:1,transform:'translate('+dx*.25+'px,'+(-up*.2)+'px) scale(1) rotate('+lado*10+'deg)'},
+      {offset:.55,transform:'translate('+(-dx*.3)+'px,'+(-up*.55)+'px) scale(1) rotate('+(-lado*8)+'deg)'},{offset:.8,opacity:.85,transform:'translate('+dx*.6+'px,'+(-up*.8)+'px) scale(.95) rotate('+lado*6+'deg)'},
+      {transform:'translate('+dx+'px,'+(-up)+'px) scale(.85)',opacity:0}],{duration:2300,easing:'cubic-bezier(.25,.6,.3,1)'}).onfinish=()=>n.remove(); }
+  function canta(host,ox,oy,cols,espera){ let iv=null, t0=null, i=0;
+    new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.6){ if(!iv&&!t0) t0=setTimeout(()=>{ t0=null; nota(host,ox,oy,cols,i++); iv=setInterval(()=>nota(host,ox,oy,cols,i++),620); },espera); }
+      else { clearTimeout(t0); t0=null; clearInterval(iv); iv=null; } }),{threshold:[0,.6,1]}).observe(host); }
+  canta(ic,96,22,['#1E8DA5','#0E7A93','#3AA6BE'],1000);
+  const fin=document.querySelector('.v-c1b .home .sq'); if(fin) canta(fin,84,20,['#C9971F','#E0A82E','#B8860B'],300);
+})();
+</script>'''
 
 
 def estilos_c1(c):
@@ -75,7 +185,20 @@ def estilos_c1(c):
 .v-c1 .home .hb{left:158px;top:40px;width:88px;height:88px;filter:drop-shadow(0 8px 10px rgba(2,37,79,.2))}
 .v-c1 .home .hr{position:absolute;left:187px;top:61px;width:30px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,64,0) 48%,rgba(255,200,48,.95) 74%,rgba(255,206,64,0) 100%);box-shadow:0 0 12px 3px rgba(255,196,40,.45);filter:blur(1px);z-index:1}
 .v-c1 .home .hf1{z-index:2}
-.v-c1 .home .hf2{z-index:3}
+.v-c1 .tbx-card.dbl.how .sq{overflow:visible}
+.v-c1 .tbx-card.dbl.how .sq::before{display:block;background:radial-gradient(ellipse 66% 42% at 71% 110%,«curva» 64%,transparent 65%)}   /* suelo solo bajo el parlante, sin tapar el texto */
+.v-c1 .how .tx{position:absolute;left:18px;top:22px;width:116px;display:flex;flex-direction:column;z-index:3}
+.v-c1 .how .tx b{font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:22px;line-height:25px;letter-spacing:-.4px;color:«titulo»}
+.v-c1 .how .tx .p{margin-top:8px;font-size:12.5px;line-height:16px;color:«texto»}
+.v-c1 .how img{position:absolute;pointer-events:none}
+.v-c1 .how .hwf{z-index:2;filter:drop-shadow(0 6px 6px rgba(2,37,79,.22))}
+.v-c1 .how [class^="nt"]{position:absolute;z-index:3;display:block;opacity:0;transform:translateY(10px) rotate(-8deg);transition:opacity 260ms ease-out,transform 520ms cubic-bezier(.34,1.45,.6,1);filter:drop-shadow(0 1px 1px rgba(2,37,79,.2))}
+.v-c1 .how [class^="nt"] svg{display:block;width:100%;height:100%;fill:currentColor}
+.v-c1 .how .nt1{left:128px;top:-30px;width:24px;height:24px;color:#1E8DA5}
+.v-c1 .how .nt2{left:236px;top:-40px;width:20px;height:20px;color:#5FB8CC;transition-delay:120ms}
+.v-c1 .how .nt3{left:246px;top:4px;width:15px;height:15px;color:#1E8DA5;transition-delay:240ms}
+.v-c1 .how.go [class^="nt"]{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.v-c1 .how .hwf,.v-c1 .home .hf2{z-index:3}
 .v-c1 .hero-box .hf.in{animation-name:tbxJumpC1}
 @keyframes tbxJumpC1{0%{transform:translate(50%,-30px);opacity:0}55%{transform:translate(50%,3px);opacity:1}100%{transform:translate(50%,0)}}
 ''', c) + "</style>"
@@ -115,6 +238,8 @@ const TEMA={ jesus:{c:['#E8B23A','#F5C95A'],g:['n8','n2'],n:6,cada:260,dur:2200,
   baby_jesus:{c:['#E8B23A','#F5DB78'],g:['st','n8'],n:6,cada:380,dur:2800,sube:50,vaiven:14,giro:12,cuna:true},
   archangel_michael:{c:['#E8B23A','#D85A30'],g:['n2','n8'],n:9,cada:105,dur:1500,sube:84,vaiven:6,giro:18,fanfarria:true} };
 const hb=document.getElementById('heroBox'), hf=document.getElementById('heroFig');
+// How it works: a Theodore le salen sus notas la primera vez que la card se ve
+const how=row.querySelector('.how'); if(how){ if(RM) how.classList.add('go'); else { let tw=null; const ob=new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.6){ if(!tw) tw=setTimeout(()=>{ how.classList.add('go'); ob.disconnect(); },500); } else { clearTimeout(tw); tw=null; } }),{threshold:[0,.6,1]}); ob.observe(how); } }
 const capa=document.createElement('span'); capa.className='notas'; capa.setAttribute('aria-hidden','true'); hb.appendChild(capa);
 let pend=[];
 function nota(cont,t,i,x0,y0,lado,esc){ const el=document.createElement('span'); el.className='nt';

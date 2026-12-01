@@ -176,9 +176,13 @@ document.getElementById('tbxShop').addEventListener('click',()=>{ const p={place
 </script>'''
 
 # opción A (actual) y opción B (B2 escenario, B3 pop-out): cada una en su propia página, con el mismo home alrededor
-VARIANTES = ["a", "c1", "d1"]          # B2, B3, C2–C4 quedan en opcion_b/opcion_c pero ya no se publican
+VARIANTES = ["a", "c1", "c1b", "d1"]          # B2, B3, C2–C4 quedan en opcion_b/opcion_c pero ya no se publican
+# nombre público de cada opción (archivo, selector y creative_version); los códigos internos siguen siendo a / c1 / c1b / d1
+PUBLICO = {"a": "", "c1": "b", "c1b": "c", "d1": "d"}
+
+
 def archivo(variante, nombre):
-    base = "theobox" if variante == "a" else "theobox-" + variante
+    base = "theobox" + ("-" + PUBLICO[variante] if PUBLICO[variante] else "")
     return base + ("-oscuro" if nombre == "oscuro" else "") + ".html"
 
 for (nombre, c), variante in [(t, v) for t in TEMAS.items() for v in VARIANTES]:
@@ -196,11 +200,16 @@ for (nombre, c), variante in [(t, v) for t in TEMAS.items() for v in VARIANTES]:
     # mete la sección justo antes del primer bloque que ahora empieza en TOP + H
     i = s.index(f"top: {TOP + HV}px")
     i = s.rfind("<", 0, i)
-    if variante in ("a", "c1"):          # C1 = la sección A con la galería grande
-        sec = seccion(c, ALTO_V).replace('<section id="tbx"', f'<section id="tbx" class="v-{variante}"', 1)
-        s = s[:i] + (opcion_c.c1_ordena(sec) if variante == "c1" else sec) + s[i:]
-        s = s.replace("</head>", estilos(c) + (opcion_c.estilos_c1(c) if variante == "c1" else "") + "\n</head>", 1)
-        s = s.replace("</body>", SCRIPT % (repr(NOMBRES).replace("'", '"'), repr([f for f, _ in FIGS]).replace("'", '"')) + (opcion_c.JS_C1 if variante == "c1" else "") + "\n</body>", 1)
+    if variante in ("a", "c1", "c1b"):   # C1 = la sección A con la galería grande; C1B = C1 sin cabecera
+        c1 = variante != "a"
+        sec = seccion(c, ALTO_V).replace('<section id="tbx"', f'<section id="tbx" class="v-{variante}{" v-c1" if variante == "c1b" else ""}"', 1)
+        if c1: sec = opcion_c.c1_ordena(sec)
+        if variante == "c1b": sec = opcion_c.c1b_ordena(sec)
+        s = s[:i] + sec + s[i:]
+        s = s.replace("</head>", estilos(c) + (opcion_c.estilos_c1(c) if c1 else "") + (opcion_c.estilos_c1b(c) if variante == "c1b" else "") + "\n</head>", 1)
+        js = SCRIPT % (repr(NOMBRES).replace("'", '"'), repr([f for f, _ in FIGS]).replace("'", '"'))
+        if c1: js = js.replace("creative_version:'v1'", f"creative_version:'{PUBLICO[variante]}'")
+        s = s.replace("</body>", js + (opcion_c.JS_C1 if c1 else "") + (opcion_c.JS_C1B if variante == "c1b" else "") + "\n</body>", 1)
     elif variante in opcion_c.VARIANTES:
         s = s[:i] + opcion_c.seccion(variante, c, TOP, ALTO_V) + s[i:]
         s = s.replace("</head>", opcion_c.estilos(variante, c) + "\n</head>", 1)
@@ -273,7 +282,7 @@ for (nombre, c), variante in [(t, v) for t in TEMAS.items() for v in VARIANTES]:
 document.getElementById('temaBtn').addEventListener('click',()=>{{location.href='{otro}?y='+Math.round(t?t.scrollTop:0)}});}})();</script>"""
     dev = '<link rel="stylesheet" href="theobox-dev.css"><button id="devBtn" type="button" title="Developer mode (Shift+D)">&lt;/&gt; Dev</button><script src="theobox-dev.js" defer></script>'
     # switch A / B2 / B3 (fuera del teléfono), conserva tema y scroll
-    ops = [("a", "A", "Current"), ("c1", "C1", "A + big gallery"), ("d1", "D1", "Collection")]
+    ops = [("a", "A", "Current design"), ("c1", "B", "Big Theolings"), ("c1b", "C", "Speaker first"), ("d1", "D", "Collection")]
     claro = nombre == "claro"
     sw = ('<nav id="varSw" aria-label="Design option"><style>#varSw{position:fixed;top:20px;left:20px;z-index:100;display:flex;gap:4px;padding:4px;border-radius:24px;'
           + ('background:#FFFFFF;border:1px solid rgba(2,37,79,.12)' if claro else 'background:#0C244C;border:1px solid rgba(255,255,255,.12)')
@@ -285,5 +294,6 @@ document.getElementById('temaBtn').addEventListener('click',()=>{{location.href=
           + "</nav><script>document.querySelectorAll('#varSw a').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector('.pantalla .telefono');e.preventDefault();location.href=a.getAttribute('href')+'?y='+Math.round(t?t.scrollTop:0)}));</script>")
     s = s.replace("</body>", boton + sw + dev + "\n</body>", 1)
     s = re.sub(r"<title>.*?</title>", f"<title>Theo Home with TheoBox ({'light' if nombre=='claro' else 'dark'})</title>", s, 1)
+    s = s.replace("const VERSION=document.getElementById('tbx').className.replace('v-','');", f"const VERSION='{PUBLICO[variante] or 'v1'}';")
     (AQUI / archivo(variante, nombre)).write_text(s)
     print("ok", archivo(variante, nombre), viejo, "->", viejo + HV)
