@@ -82,7 +82,7 @@ def c1b_ordena(html):
              '<button class="tbx-shop" id="tbxShop" type="button" aria-label="Shop now. Opens in your browser">Shop now'
              '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button></div>'
              '<span class="ih"></span><img class="ib" src="' + BOX + '" alt=""><span class="ir"></span>'
-             '<img class="if" src="' + fig("theodore") + '" alt="" style="left:36.5px;top:-65px;width:119px;height:119px">'
+             '<img class="if" src="' + fig("theodore") + '" alt="" style="left:35.5px;top:-59.2px;width:100px;height:100px">'
              '</div></div>')
     fin = ('<button class="tbx-card dbl home" data-id="complete_box" data-pos="11" data-dest="theobox_web" aria-label="Bring TheoBox home: the speaker that tells Bible stories. Choose yours. Opens in your browser">'
            '<span class="sq"><span class="hh"></span><img class="hb2" src="' + BOX + '" alt=""><span class="hr2"></span>'
@@ -99,17 +99,17 @@ def estilos_c1b(c):
 .v-c1b .tbx-top{position:relative;z-index:2;height:44px;padding:6px 16px 0 18px;box-sizing:border-box}
 .v-c1b .tbx-top .tbx-new{margin-bottom:2px}
 #tbx.v-c1b .tbx-row{padding-top:65px}   /* deja sitio a Theodore antes de bajar al aro */
-.v-c1b .tbx-intro{flex:0 0 330px;scroll-snap-align:start;align-self:flex-start;position:relative;z-index:1}
+.v-c1b .tbx-intro{flex:0 0 320px;scroll-snap-align:start;align-self:flex-start;position:relative;z-index:1}
 .v-c1b .tbx-top h2{margin:0;font-family:'Neue Montreal',Mulish,sans-serif;font-weight:700;font-size:26px;line-height:28px;letter-spacing:-.5px;color:«titulo»}
-.v-c1b .ic{position:relative;height:160px;border-radius:22px;background:«tile»;box-shadow:«sombra»;cursor:pointer}
+.v-c1b .ic{position:relative;height:136px;border-radius:22px;background:«tile»;box-shadow:«sombra»;cursor:pointer}
 .v-c1b .ic::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 60% 40% at 29% 112%,«curva» 64%,transparent 65%);pointer-events:none}
-.v-c1b .ic .tx{position:absolute;left:192px;top:16px;bottom:16px;width:126px;display:flex;flex-direction:column;justify-content:center;z-index:4}
+.v-c1b .ic .tx{position:absolute;left:178px;top:12px;bottom:12px;width:128px;display:flex;flex-direction:column;justify-content:center;z-index:4}
 .v-c1b .ic p{margin:0;font-size:14px;line-height:19px;font-weight:600;color:«titulo»}
 #tbx.v-c1b .ic .tbx-shop{margin-top:14px;align-self:flex-start;height:38px;border-radius:19px;padding:0 13px 0 15px;white-space:nowrap}
-.v-c1b .ic .ih{position:absolute;left:4px;top:-46px;width:184px;height:184px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.45),rgba(255,236,180,0));pointer-events:none}
+.v-c1b .ic .ih{position:absolute;left:-6px;top:-60px;width:182px;height:182px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.45),rgba(255,236,180,0));pointer-events:none}
 .v-c1b .ic img{position:absolute;pointer-events:none}
-.v-c1b .ic .ib{left:6px;top:-28px;width:180px;height:180px;filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
-.v-c1b .ic .ir{position:absolute;left:66px;top:12.5px;width:60px;height:32px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,64,0) 48%,rgba(255,200,48,.95) 74%,rgba(255,206,64,0) 100%);box-shadow:0 0 14px 4px rgba(255,196,40,.45);filter:blur(1px);opacity:0;transition:opacity 260ms ease-out 360ms;z-index:2}
+.v-c1b .ic .ib{left:6px;top:-31px;width:159px;height:159px;filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
+.v-c1b .ic .ir{position:absolute;left:59px;top:4.9px;width:53px;height:28px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,64,0) 48%,rgba(255,200,48,.95) 74%,rgba(255,206,64,0) 100%);box-shadow:0 0 14px 4px rgba(255,196,40,.45);filter:blur(1px);opacity:0;transition:opacity 260ms ease-out 360ms;z-index:2}
 .v-c1b .ic .if{z-index:3;transform:translateY(-8px);transition:transform 620ms cubic-bezier(.34,1.45,.6,1);filter:drop-shadow(0 6px 6px rgba(2,37,79,.22))}
 .v-c1b .ic.go .if{transform:none}
 .v-c1b .ic.go .ir{opacity:1}
@@ -151,7 +151,7 @@ JS_C1B = '''<script>
   function canta(host,ox,oy,cols,espera){ let iv=null, t0=null, i=0;
     new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.6){ if(!iv&&!t0) t0=setTimeout(()=>{ t0=null; nota(host,ox,oy,cols,i++); iv=setInterval(()=>nota(host,ox,oy,cols,i++),620); },espera); }
       else { clearTimeout(t0); t0=null; clearInterval(iv); iv=null; } }),{threshold:[0,.6,1]}).observe(host); }
-  canta(ic,96,22,['#1E8DA5','#0E7A93','#3AA6BE'],1000);
+  canta(ic,85.5,14,['#1E8DA5','#0E7A93','#3AA6BE'],1000);
   const fin=document.querySelector('.v-c1b .home .sq'); if(fin) canta(fin,84,20,['#C9971F','#E0A82E','#B8860B'],300);
 })();
 </script>'''
