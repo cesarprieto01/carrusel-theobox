@@ -81,7 +81,7 @@ def c1b_ordena(html):
              '<div class="ic" role="group" aria-label="TheoBox, the speaker that tells Bible stories">'
              '<div class="tx"><p>Place a Theoling on top and its Bible story begins.</p>'
              '<button class="tbx-shop" id="tbxShop" type="button" aria-label="Shop now. Opens in your browser">Shop now'
-             '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button></div>'
+             '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>'
              '<span class="ih"></span><img class="ib" src="' + BOX + '" alt=""><span class="ir"></span>'
              '<img class="if" src="' + fig("theodore") + '" alt="" style="left:35.5px;top:-59.2px;width:100px;height:100px">'
              '</div><button class="lb" id="tbxLearn" type="button" aria-label="Learn more about TheoBox. Opens in your browser">Learn more' + EXT + '</button></div>')
@@ -106,7 +106,7 @@ def estilos_c1b(c):
 .v-c1b .ic::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 60% 40% at 29% 112%,«curva» 64%,transparent 65%);pointer-events:none}
 .v-c1b .ic .tx{position:absolute;left:178px;top:12px;bottom:12px;width:128px;display:flex;flex-direction:column;justify-content:center;z-index:4}
 .v-c1b .ic p{margin:0;font-size:14px;line-height:19px;font-weight:600;color:«titulo»}
-#tbx.v-c1b .ic .tbx-shop{margin-top:14px;align-self:flex-start;height:38px;border-radius:19px;padding:0 12px 0 16px;gap:6px;justify-content:center;white-space:nowrap}
+#tbx.v-c1b .ic .tbx-shop{margin-top:14px;align-self:flex-start;height:38px;border-radius:19px;padding:0 13px 0 16px;gap:8px;justify-content:center;white-space:nowrap}
 #tbx.v-c1b .ic .tbx-shop svg.ar{margin-left:0}
 .v-c1b .ic .ih{position:absolute;left:-6px;top:-60px;width:182px;height:182px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.45),rgba(255,236,180,0));pointer-events:none}
 .v-c1b .ic img{position:absolute;pointer-events:none}
