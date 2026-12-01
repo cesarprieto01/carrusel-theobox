@@ -75,7 +75,8 @@ def c1b_ordena(html):
     html = re.sub(r'<button class="tbx-card dbl how" data-id="lifestyle".*?</button>', '', html, count=1, flags=re.S)
     N8 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.2v11.1a3.4 3.4 0 1 0 2 3.1V8c2.1.5 3.9 1.8 4.6 4 .9-3.6-1.8-6.7-4.6-7.6V3.2z"/></svg>'
     N2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.2 19 3.4v12.1a3.1 3.1 0 1 1-2-2.9V7.7l-7 1.8v8.1a3.1 3.1 0 1 1-2-2.9z"/></svg>'
-    arriba = '<div class="tbx-top">' + nuevo + '<h2>Meet TheoBox</h2></div>'      # siempre visible: no se mueve con el carrusel
+    arriba = ('<div class="tbx-top">' + nuevo + '<h2>Meet TheoBox</h2>'
+              '<button class="tbx-sticky" id="tbxSticky" type="button" tabindex="-1" aria-hidden="true" aria-label="Shop TheoBox. Opens in your browser">Shop TheoBox<svg class="fr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>')      # siempre visible: no se mueve con el carrusel
     intro = ('<div class="tbx-intro">'
              '<div class="ic" role="group" aria-label="TheoBox, the speaker that tells Bible stories">'
              '<div class="tx"><p>Place a Theoling on top and its Bible story begins.</p>'
@@ -105,7 +106,8 @@ def estilos_c1b(c):
 .v-c1b .ic::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 60% 40% at 29% 112%,«curva» 64%,transparent 65%);pointer-events:none}
 .v-c1b .ic .tx{position:absolute;left:178px;top:12px;bottom:12px;width:128px;display:flex;flex-direction:column;justify-content:center;z-index:4}
 .v-c1b .ic p{margin:0;font-size:14px;line-height:19px;font-weight:600;color:«titulo»}
-#tbx.v-c1b .ic .tbx-shop{margin-top:14px;align-self:flex-start;height:38px;border-radius:19px;padding:0 13px 0 15px;white-space:nowrap}
+#tbx.v-c1b .ic .tbx-shop{margin-top:14px;align-self:flex-start;height:38px;border-radius:19px;padding:0 12px 0 16px;gap:6px;justify-content:center;white-space:nowrap}
+#tbx.v-c1b .ic .tbx-shop svg.ar{margin-left:0}
 .v-c1b .ic .ih{position:absolute;left:-6px;top:-60px;width:182px;height:182px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.45),rgba(255,236,180,0));pointer-events:none}
 .v-c1b .ic img{position:absolute;pointer-events:none}
 .v-c1b .ic .ib{left:6px;top:-31px;width:159px;height:159px;filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
@@ -129,6 +131,13 @@ def estilos_c1b(c):
 #tbx.v-c1b .tbx-intro .lb svg.ext{width:12px;height:12px;margin-left:4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #tbx.v-c1b .tbx-intro .lb:active{opacity:.6}
 #tbx.v-c1b .tbx-intro .lb:focus-visible,.v-c1b .ic:focus-visible{outline:2px solid «acento»;outline-offset:3px;border-radius:8px}
+#tbx.v-c1b .tbx-sticky{position:absolute;right:16px;bottom:-10px;display:inline-flex;align-items:center;height:32px;padding:0 12px 0 14px;border-radius:16px;box-sizing:border-box;border:1.5px solid color-mix(in srgb,«acento» 45%,transparent);background:color-mix(in srgb,«tile» 70%,transparent);color:«titulo»;font:700 13px/1 'Neue Montreal',Mulish,sans-serif;white-space:nowrap;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity 220ms ease-out,transform 260ms cubic-bezier(.2,.7,.2,1)}
+#tbx.v-c1b .tbx-sticky::after{content:"";position:absolute;inset:-7px -4px}
+#tbx.v-c1b .tbx-sticky svg.fr{width:13px;height:13px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#tbx.v-c1b .tbx-sticky.on{opacity:1;transform:none;pointer-events:auto}
+#tbx.v-c1b .tbx-sticky:active{transform:scale(.97)}
+#tbx.v-c1b .tbx-sticky:focus-visible{outline:2px solid «acento»;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){#tbx.v-c1b .tbx-sticky{transition:none}}
 #tbx.v-c1b.pre .tbx-intro,#tbx.v-c1b.pre .tbx-top{opacity:0;transform:translateY(14px)}
 #tbx.v-c1b.go .tbx-intro,#tbx.v-c1b.go .tbx-top{animation:tbxUp 460ms cubic-bezier(.2,.7,.2,1) backwards}
 #tbx.v-c1b.done .tbx-intro,#tbx.v-c1b.done .tbx-top{animation:none}
@@ -149,6 +158,11 @@ JS_C1B = '''<script>
   const toca=()=>{ console.info('eng_theobox_carousel_lifestyle_click',p); abrir(); };
   ic.addEventListener('click',e=>{ if(!e.target.closest('#tbxShop')) toca(); });
   document.getElementById('tbxLearn').addEventListener('click',toca);
+  // Shop TheoBox junto al título: aparece solo cuando la card del parlante (con su Shop now) sale del carrusel
+  const st=document.getElementById('tbxSticky'), filaR=document.getElementById('tbxRow');
+  const pon=on=>{ st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); st.tabIndex=on?0:-1; };
+  new IntersectionObserver(es=>es.forEach(e=>pon(e.intersectionRatio<.35)),{root:filaR,threshold:[0,.35,.6,1]}).observe(ic);
+  st.addEventListener('click',()=>{ console.info('eng_theobox_section_shop_now_click',{placement,section_id:'theobox_shop',cta_id:'shop_sticky',destination_id:'theobox_web',app_language:'en',creative_version:'c'}); abrir(); });
   let visto=false, tv=null; new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.5&&document.visibilityState==='visible'){ if(!visto&&!tv) tv=setTimeout(()=>{ visto=true; console.info('eng_theobox_carousel_card_view',p); },1000); } else { clearTimeout(tv); tv=null; } }),{threshold:[0,.5,1]}).observe(ic);
   // notas que suben desde cada parlante mientras su card se ve (sin sonido); Theodore en turquesa, Jesus en dorado
   if(RM) return;
