@@ -83,7 +83,7 @@ def c1b_ordena(html):
              '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button></div>'
              '<span class="ih"></span><img class="ib" src="' + BOX + '" alt=""><span class="ir"></span>'
              '<img class="if" src="' + fig("theodore") + '" alt="" style="left:35.5px;top:-59.2px;width:100px;height:100px">'
-             '</div></div>')
+             '</div><button class="lb" id="tbxLearn" type="button" aria-label="Learn more about TheoBox. Opens in your browser">Learn more' + EXT + '</button></div>')
     fin = ('<button class="tbx-card dbl home" data-id="complete_box" data-pos="11" data-dest="theobox_web" aria-label="Bring TheoBox home: the speaker that tells Bible stories. Choose yours. Opens in your browser">'
            '<span class="sq"><span class="hh"></span><img class="hb2" src="' + BOX + '" alt=""><span class="hr2"></span>'
            '<img class="hf3" src="' + fig("jesus") + '" alt="" style="left:27.8px;top:-64px;width:112.4px;height:112.4px">'
@@ -125,6 +125,10 @@ def estilos_c1b(c):
 .v-c1b .home .hb2{left:9px;top:-22px;width:150px;height:150px;z-index:1;filter:drop-shadow(0 10px 12px rgba(2,37,79,.2))}
 .v-c1b .home .hr2{position:absolute;left:59px;top:11.6px;width:50px;height:27px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,64,0) 48%,rgba(255,200,48,.95) 74%,rgba(255,206,64,0) 100%);box-shadow:0 0 12px 3px rgba(255,196,40,.45);filter:blur(1px);z-index:2}
 .v-c1b .home .hf3{z-index:3}
+#tbx.v-c1b .tbx-intro .lb{display:inline-flex;align-self:flex-start;align-items:center;margin-top:8px;height:16px;padding:0 2px;font-family:'Neue Montreal',Mulish,sans-serif;font-weight:500;font-size:14px;line-height:16px;color:«titulo»}
+#tbx.v-c1b .tbx-intro .lb svg.ext{width:12px;height:12px;margin-left:4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#tbx.v-c1b .tbx-intro .lb:active{opacity:.6}
+#tbx.v-c1b .tbx-intro .lb:focus-visible,.v-c1b .ic:focus-visible{outline:2px solid «acento»;outline-offset:3px;border-radius:8px}
 #tbx.v-c1b.pre .tbx-intro,#tbx.v-c1b.pre .tbx-top{opacity:0;transform:translateY(14px)}
 #tbx.v-c1b.go .tbx-intro,#tbx.v-c1b.go .tbx-top{animation:tbxUp 460ms cubic-bezier(.2,.7,.2,1) backwards}
 #tbx.v-c1b.done .tbx-intro,#tbx.v-c1b.done .tbx-top{animation:none}
@@ -136,7 +140,16 @@ def estilos_c1b(c):
 JS_C1B = '''<script>
 (()=>{ const ic=document.querySelector('.v-c1b .ic'); if(!ic)return; const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(RM) ic.classList.add('go'); else { let tw=null; const ob=new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.6){ if(!tw) tw=setTimeout(()=>{ ic.classList.add('go'); ob.disconnect(); },500); } else { clearTimeout(tw); tw=null; } }),{threshold:[0,.6,1]}); ob.observe(ic); }
-  ic.addEventListener('click',e=>{ if(!e.target.closest('#tbxShop')) document.getElementById('tbxShop').click(); });
+  const placement=new URLSearchParams(location.search).get('placement')||'today';
+  const p={placement,carousel_id:'theobox_shop',card_id:'lifestyle',card_position:1,creative_id:'tbx_lifestyle',creative_version:'c',destination_id:'theobox_web',app_language:'en'};
+  const web=document.getElementById('tbxWeb'); let tw=null;
+  function abrir(){ clearTimeout(tw); web.classList.add('open');
+    setTimeout(()=>{ if(window.ReactNativeWebView) window.ReactNativeWebView.postMessage('open:https://box.theopray.com/'); else window.open('https://box.theopray.com/','_blank','noopener'); },900);
+    tw=setTimeout(()=>web.classList.remove('open'),2600); }
+  const toca=()=>{ console.info('eng_theobox_carousel_lifestyle_click',p); abrir(); };
+  ic.addEventListener('click',e=>{ if(!e.target.closest('#tbxShop')) toca(); });
+  document.getElementById('tbxLearn').addEventListener('click',toca);
+  let visto=false, tv=null; new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.5&&document.visibilityState==='visible'){ if(!visto&&!tv) tv=setTimeout(()=>{ visto=true; console.info('eng_theobox_carousel_card_view',p); },1000); } else { clearTimeout(tv); tv=null; } }),{threshold:[0,.5,1]}).observe(ic);
   // notas que suben desde cada parlante mientras su card se ve (sin sonido); Theodore en turquesa, Jesus en dorado
   if(RM) return;
   const N8='M10 3.2v11.1a3.4 3.4 0 1 0 2 3.1V8c2.1.5 3.9 1.8 4.6 4 .9-3.6-1.8-6.7-4.6-7.6V3.2z', N2='M8 6.2 19 3.4v12.1a3.1 3.1 0 1 1-2-2.9V7.7l-7 1.8v8.1a3.1 3.1 0 1 1-2-2.9z';
