@@ -9,7 +9,7 @@ import json
 import opcion_b as B
 
 VARIANTES = ["c2", "c3", "c4", "d1"]          # C1 se arma desde la sección A en build.py
-ALTOS = {"c1": 400, "c1b": 305, "d1": 400}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
+ALTOS = {"c1": 400, "c1b": 305, "d1": 400, "e": 348}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
 FIGS, MET, CORTO, LARGO, EXT = B.FIGS, B.MET, B.CORTO, B.LARGO, B.EXT
 BOX = "assets/theobox/theobox-frente.webp"
 fig = lambda f: f"assets/theobox/fig-{f}.webp"
@@ -234,14 +234,14 @@ def estilos_c1(c):
 # todas las figuras del mismo tamaño; la que está sobre la caja de la cabecera da un saltito al detenerse el carrusel;
 # el resto (clic, analytics, la figura sobre la caja de la cabecera) lo hace el script de la opción A
 JS_C1 = '''<script>
-(()=>{ const MET=''' + q(MET_C1) + ''', RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(()=>{ const D=document.getElementById('tbx').dataset, MET=Object.assign(''' + q(MET_C1) + ''',JSON.parse(D.met||'{}')), FH=+(D.fh||196), FB=+(D.fb||8), RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function spring(from,to,v0,o,on){ const k=Math.pow(2*Math.PI/o.response,2), c=4*Math.PI*o.damping/o.response; let x=from,v=v0||0,last=performance.now(),id=0;
   const step=t=>{ const dt=Math.min(.034,(t-last)/1000); last=t; for(let i=0;i<6;i++){ const h=dt/6, a=-k*(x-to)-c*v; v+=a*h; x+=v*h; }
     if(Math.abs(v)<.02&&Math.abs(x-to)<.002){ on(to); return; } on(x); id=requestAnimationFrame(step); };
   id=requestAnimationFrame(step); return { stop(){ cancelAnimationFrame(id); } }; }
 const sec=document.getElementById('tbx'), row=document.getElementById('tbxRow'), L=16, R=374;
 const cards=[...row.querySelectorAll('.tbx-card')].filter(c=>MET[c.dataset.id]), hops=new Map(); let ultimoSalto=null;
-cards.forEach(c=>{ const fg=c.querySelector('.fg'), m=MET[c.dataset.id]; fg._k=m[0]; fg.style.bottom=Math.round(8-(1-m[1])*196)+'px'; fg.style.transformOrigin='50% '+Math.round(m[1]*100)+'%'; });
+cards.forEach(c=>{ const fg=c.querySelector('.fg'), m=MET[c.dataset.id]; fg._k=m[0]; fg.style.bottom=Math.round(FB-(1-m[1])*FH)+'px'; fg.style.transformOrigin='50% '+Math.round(m[1]*100)+'%'; });
 function render(){ cards.forEach(c=>{ const fg=c.querySelector('.fg'), h=(hops.get(c)||{v:0}).v;
   fg.style.transform='translateX(-50%) translateY('+h+'px) scale('+fg._k+')'; }); }
 function salta(c,v0){ const o=hops.get(c); if(o&&o.a)o.a.stop(); const st={v:0}; hops.set(c,st); if(RM)return; st.a=spring(0,0,v0,{damping:.5,response:.38},x=>{st.v=x;render();}); }
@@ -607,3 +607,70 @@ JS_D1 = r'''
 const row=document.getElementById('tbxRow'), f=fila(row);
 if(!RM){ sec.classList.add('pre'); alVer(()=>{ sec.classList.remove('pre'); f.entra(); }); }
 '''
+
+
+# ======================= E · Theolings primero (feedback de Rodri, 1 dic 2026) =======================
+# B sin la card How it works: la cabecera ya explica el producto (parlante + Theoling que cambia con el carrusel)
+# y el carrusel arranca con Jesus, el mismo que está sobre el parlante. Shop now sigue bajo el texto,
+# más grande (196 × 46), para que no se pierda.
+FLECHA_RECTA = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
+
+
+def _met_e(alto):
+    """k y pie para que la parte sólida de cada figura mida `alto` pt (cabezas a la misma línea) y apoye en su base."""
+    import pathlib
+    from PIL import Image
+    raiz = pathlib.Path(__file__).resolve().parent.parent / "assets" / "theobox"
+    vis = {}
+    for f in FIGS:
+        im = Image.open(raiz / f"fig-{f}.webp"); h = im.size[1]
+        a = im.split()[-1].point(lambda v: 255 if v > 160 else 0).getbbox()
+        vis[f] = ((a[3] - a[1]) / h, a[3] / h)
+    H0 = round(alto / vis["jesus"][0])                     # alto de la imagen para una figura de pie
+    return H0, {f: (round(alto / (v * H0), 3), round(b, 3)) for f, (v, b) in vis.items()}
+
+
+E_ALTO, E_BASE = 130, 8           # parte visible de cada figura y aire bajo su base
+E_FH, MET_E = _met_e(E_ALTO)
+
+
+def e_ordena(html):
+    import re
+    html = html.replace('<section id="tbx" class="v-e v-c1"', f'<section id="tbx" class="v-e v-c1" data-fh="{E_FH}" data-fb="{E_BASE}" data-met=\'{q(MET_E)}\'', 1)
+    html = html.replace('padding-top: 31px; ', 'padding-top: 7px; ', 1)      # contenido 24 pt más arriba; la onda del fondo no se mueve
+    html = re.sub(r'<button class="tbx-card dbl how" data-id="lifestyle".*?</button>', '', html, count=1, flags=re.S)
+    i = html.index('<button class="tbx-shop" id="tbxShop"'); j = html.index('</button>', i) + 9
+    boton = re.sub(r'<svg class="ar".*?</svg>', FLECHA_RECTA, html[i:j], flags=re.S).replace('class="tbx-shop"', 'class="tbx-shop tbx-cta"', 1)
+    html = html[:i] + boton + html[j:]          # sigue bajo el texto, pero más grande
+    # posiciones seguidas desde 1 (Jesus) hasta 10 (Bring TheoBox home)
+    n = iter(range(1, 20))
+    html = re.sub(r'data-pos="\d+"', lambda m: f'data-pos="{next(n)}"', html)
+    # la etiqueta de la última card se lee como enlace, del tamaño de las demás
+    html = html.replace('<span class="lb">Shop TheoBox' + EXT + '</span>', '<span class="lb">Shop TheoBox' + FLECHA_RECTA.replace('class="ar"', 'class="fr"') + '</span>', 1)
+    # última card: parlante + Jesus más grandes, ocupando todo el alto de la card a la derecha del texto
+    i = html.index('<span class="halo2"></span>'); j = html.index('>', html.index('<img class="hf1"')) + 1
+    html = html[:i] + '<span class="grp">' + html[i:j] + '</span>' + html[j:]
+    html = html.replace('<span class="btn">Choose yours' + EXT, '<span class="btn">Choose yours' + FLECHA_RECTA.replace('class="ar"', 'class="fr"'), 1)
+    return html
+
+
+def estilos_e(c):
+    return "<style>" + B._pinta('''
+#tbx.v-e .tbx-h{height:150px}
+#tbx.v-e .tbx-tx{margin-bottom:0}
+#tbx.v-e .tbx-h p{max-width:200px}
+#tbx.v-e .tbx-row{margin-top:0;padding-top:30px}
+#tbx.v-e .tbx-card{flex-basis:134px}
+#tbx.v-e .tbx-card.dbl{flex-basis:278px}
+#tbx.v-e .tbx-card .sq{height:124px}
+#tbx.v-e .tbx-card .fg{height:''' + str(E_FH) + '''px}
+#tbx.v-e .home .tx{top:12px;bottom:12px}
+#tbx.v-e .home .halo2,#tbx.v-e .home .hb,#tbx.v-e .home .hr,#tbx.v-e .home .hf1{translate:8px -9px}
+#tbx.v-e .home .grp{position:absolute;inset:0;transform-origin:210px 116px;transform:translate(6px,2px) scale(1.2);pointer-events:none}
+#tbx.v-e .tbx-cta{display:flex;justify-content:center;align-items:center;gap:8px;width:196px;height:46px;margin-top:14px;padding:0 18px;border-radius:14px;font-size:16px;box-shadow:0 6px 14px rgba(0,81,109,.16)}
+#tbx.v-e .tbx-cta svg.ic{width:19px;height:19px}
+#tbx.v-e .tbx-cta svg.ar{width:17px;height:17px;margin-left:2px;stroke-width:2.6}
+#tbx.v-e .home .lb{color:«acento»;font-weight:700;display:flex;align-items:center;gap:5px}
+#tbx.v-e .home .btn svg.fr{width:14px;height:14px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#tbx.v-e .home .lb svg.fr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+''', c) + "</style>"
