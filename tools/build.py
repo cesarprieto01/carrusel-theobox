@@ -178,7 +178,8 @@ document.getElementById('tbxShop').addEventListener('click',()=>{ const p={place
 # opción A (actual) y opción B (B2 escenario, B3 pop-out): cada una en su propia página, con el mismo home alrededor
 VARIANTES = ["a", "c1", "c1b", "d1", "e"]          # B2, B3, C2–C4 quedan en opcion_b/opcion_c pero ya no se publican
 # nombre público de cada opción (archivo, selector y creative_version); los códigos internos siguen siendo a / c1 / c1b / d1
-PUBLICO = {"a": "", "c1": "b", "c1b": "c", "d1": "d", "e": "e"}
+PUBLICO = {"a": "", "c1b": "b", "e": "c", "c1": "d", "d1": "e"}
+OCULTAS = {"c1", "d1"}      # D y E: siguen publicadas por link directo, pero no salen en el selector
 
 
 def archivo(variante, nombre):
@@ -283,7 +284,8 @@ for (nombre, c), variante in [(t, v) for t in TEMAS.items() for v in VARIANTES]:
 document.getElementById('temaBtn').addEventListener('click',()=>{{location.href='{otro}?y='+Math.round(t?t.scrollTop:0)}});}})();</script>"""
     dev = '<link rel="stylesheet" href="theobox-dev.css"><button id="devBtn" type="button" title="Developer mode (Shift+D)">&lt;/&gt; Dev</button><script src="theobox-dev.js" defer></script>'
     # switch A / B2 / B3 (fuera del teléfono), conserva tema y scroll
-    ops = [("a", "A", "Current design"), ("c1", "B", "Big Theolings"), ("c1b", "C", "Speaker first"), ("d1", "D", "Collection"), ("e", "E", "Theolings first")]
+    ops = [("a", "A", "Current design"), ("c1b", "B", "Speaker first"), ("e", "C", "Theolings first"), ("c1", "D", "Big Theolings"), ("d1", "E", "Collection")]
+    ops = [o for o in ops if o[0] not in OCULTAS or o[0] == variante]     # una opción oculta solo aparece en su propia página
     claro = nombre == "claro"
     sw = ('<nav id="varSw" aria-label="Design option"><style>#varSw{position:fixed;top:20px;left:20px;z-index:100;display:flex;gap:4px;padding:4px;border-radius:24px;'
           + ('background:#FFFFFF;border:1px solid rgba(2,37,79,.12)' if claro else 'background:#0C244C;border:1px solid rgba(255,255,255,.12)')

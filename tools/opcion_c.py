@@ -150,7 +150,7 @@ JS_C1B = '''<script>
 (()=>{ const ic=document.querySelector('.v-c1b .ic'); if(!ic)return; const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(RM) ic.classList.add('go'); else { let tw=null; const ob=new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.6){ if(!tw) tw=setTimeout(()=>{ ic.classList.add('go'); ob.disconnect(); },500); } else { clearTimeout(tw); tw=null; } }),{threshold:[0,.6,1]}); ob.observe(ic); }
   const placement=new URLSearchParams(location.search).get('placement')||'today';
-  const p={placement,carousel_id:'theobox_shop',card_id:'lifestyle',card_position:1,creative_id:'tbx_lifestyle',creative_version:'c',destination_id:'theobox_web',app_language:'en'};
+  const p={placement,carousel_id:'theobox_shop',card_id:'lifestyle',card_position:1,creative_id:'tbx_lifestyle',creative_version:'b',destination_id:'theobox_web',app_language:'en'};
   const web=document.getElementById('tbxWeb'); let tw=null;
   function abrir(){ clearTimeout(tw); web.classList.add('open');
     setTimeout(()=>{ if(window.ReactNativeWebView) window.ReactNativeWebView.postMessage('open:https://box.theopray.com/'); else window.open('https://box.theopray.com/','_blank','noopener'); },900);
@@ -162,7 +162,7 @@ JS_C1B = '''<script>
   const st=document.getElementById('tbxSticky'), filaR=document.getElementById('tbxRow');
   const pon=on=>{ st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); st.tabIndex=on?0:-1; };
   new IntersectionObserver(es=>es.forEach(e=>pon(e.intersectionRatio<.35)),{root:filaR,threshold:[0,.35,.6,1]}).observe(ic);
-  st.addEventListener('click',()=>{ console.info('eng_theobox_section_shop_now_click',{placement,section_id:'theobox_shop',cta_id:'shop_sticky',destination_id:'theobox_web',app_language:'en',creative_version:'c'}); abrir(); });
+  st.addEventListener('click',()=>{ console.info('eng_theobox_section_shop_now_click',{placement,section_id:'theobox_shop',cta_id:'shop_sticky',destination_id:'theobox_web',app_language:'en',creative_version:'b'}); abrir(); });
   let visto=false, tv=null; new IntersectionObserver(es=>es.forEach(e=>{ if(e.intersectionRatio>=.5&&document.visibilityState==='visible'){ if(!visto&&!tv) tv=setTimeout(()=>{ visto=true; console.info('eng_theobox_carousel_card_view',p); },1000); } else { clearTimeout(tv); tv=null; } }),{threshold:[0,.5,1]}).observe(ic);
   // notas que suben desde cada parlante mientras su card se ve (sin sonido); Theodore en turquesa, Jesus en dorado
   if(RM) return;
