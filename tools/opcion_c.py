@@ -649,7 +649,9 @@ def e_ordena(html):
     # etiqueta que separa el parlante (físico) de la app (digital)
     a = html.index('<span class="tbx-new">'); b = html.index('</span>', html.index('class="s2"', a)) + 7
     TAG = '<span class="tbx-sep" aria-hidden="true"></span><span class="tbx-tag">Physical device</span>'
-    html = html[:a] + '<span class="tbx-eb">' + html[a:b] + TAG + '</span>' + html[b:]
+    nuevo = html[a:b]; m = re.search(r'<svg class="s2".*?</svg>', nuevo, flags=re.S)
+    nuevo = nuevo[:m.start()] + nuevo[m.end():]           # la estrella final pasa al final de la etiqueta: ✦ New · Physical device ✦
+    html = html[:a] + '<span class="tbx-eb">' + nuevo + TAG + m.group(0) + '</span>' + html[b:]
     # posiciones seguidas desde 1 (Jesus) hasta 10 (Bring TheoBox home)
     n = iter(range(1, 20))
     html = re.sub(r'data-pos="\d+"', lambda m: f'data-pos="{next(n)}"', html)
@@ -673,7 +675,6 @@ def estilos_e(c):
 #tbx.v-e .tbx-h p{max-width:200px}
 #tbx.v-e .tbx-eb{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 #tbx.v-e .tbx-eb .tbx-new{margin:0}
-#tbx.v-e .tbx-eb .tbx-new svg.s2{display:none}
 #tbx.v-e .tbx-sep{width:3px;height:3px;border-radius:50%;background:«nuevo»;opacity:.6}
 #tbx.v-e .tbx-tag{color:«nuevo»;font:500 13px/16px 'Neue Montreal',Mulish,sans-serif;letter-spacing:.2px;white-space:nowrap}
 #tbx.v-e .hero-box{height:112px;transform:scale(1.02);translate:0 12px}
@@ -695,7 +696,7 @@ def estilos_e(c):
 #tbx.v-e .home .lb svg.fr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 /* ===== limpieza (C): jerarquía tipográfica y botones ===== */
 #tbx.v-e .tbx-eb{gap:6px;margin-bottom:8px}
-#tbx.v-e .tbx-eb svg{display:none}
+#tbx.v-e .tbx-eb svg{display:block;flex:none;width:10px;height:10px;fill:«nuevo»}
 #tbx.v-e .tbx-eb .tbx-new,#tbx.v-e .tbx-tag{color:«nuevo»;font:700 11.5px/14px 'Neue Montreal',Mulish,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 #tbx.v-e .tbx-sep{width:3px;height:3px;opacity:.7}
 #tbx.v-e .tbx-h h2{font-size:28px;line-height:30px;letter-spacing:-.6px;margin:0 0 8px}
