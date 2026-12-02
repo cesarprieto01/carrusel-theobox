@@ -6,6 +6,16 @@
       "permanent": false
     },
     {
+      "source": "/theobox-c.html",
+      "destination": "/theobox-b.html",
+      "permanent": false
+    },
+    {
+      "source": "/theobox-c-oscuro.html",
+      "destination": "/theobox-b-oscuro.html",
+      "permanent": false
+    },
+    {
       "source": "/theobox-c1.html",
       "destination": "/theobox-d.html",
       "permanent": false
@@ -17,12 +27,12 @@
     },
     {
       "source": "/theobox-c1b.html",
-      "destination": "/theobox-b.html",
+      "destination": "/theobox-f.html",
       "permanent": false
     },
     {
       "source": "/theobox-c1b-oscuro.html",
-      "destination": "/theobox-b-oscuro.html",
+      "destination": "/theobox-f-oscuro.html",
       "permanent": false
     },
     {
