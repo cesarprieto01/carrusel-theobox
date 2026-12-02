@@ -9,7 +9,7 @@ import json
 import opcion_b as B
 
 VARIANTES = ["c2", "c3", "c4", "d1"]          # C1 se arma desde la sección A en build.py
-ALTOS = {"c1": 400, "c1b": 305, "d1": 400, "e": 348}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
+ALTOS = {"c1": 400, "c1b": 305, "d1": 400, "e": 386}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
 FIGS, MET, CORTO, LARGO, EXT = B.FIGS, B.MET, B.CORTO, B.LARGO, B.EXT
 BOX = "assets/theobox/theobox-frente.webp"
 fig = lambda f: f"assets/theobox/fig-{f}.webp"
@@ -641,7 +641,17 @@ def e_ordena(html):
     html = re.sub(r'<button class="tbx-card dbl how" data-id="lifestyle".*?</button>', '', html, count=1, flags=re.S)
     i = html.index('<button class="tbx-shop" id="tbxShop"'); j = html.index('</button>', i) + 9
     boton = re.sub(r'<svg class="ar".*?</svg>', FLECHA_RECTA, html[i:j], flags=re.S).replace('class="tbx-shop"', 'class="tbx-shop tbx-cta"', 1)
-    html = html[:i] + boton + html[j:]          # sigue bajo el texto, pero más grande
+    html = html[:i] + html[j:]
+    k = html.rindex('</section>'); html = html[:k] + boton.replace('<button ', '<button hidden ', 1) + html[k:]   # el de sección queda oculto: cada Theoling lleva el suyo
+    # Shop now debajo de cada Theoling (dentro de su card: el toque cuenta como clic de esa card)
+    SHP = '<span class="shp">Shop now</span>'      # botón tipo App Store: cápsula tintada, sin flecha
+    html = re.sub(r'(<button class="tbx-card" data-id="\w+"[^>]*aria-label="[^"]*?)(\. Opens in your browser">.*?<span class="lb">[^<]*</span>)',
+                  lambda m: m.group(1) + '. Shop now' + m.group(2) + SHP, html, flags=re.S)
+    # etiqueta que separa el parlante (físico) de la app (digital)
+    a = html.index('<span class="tbx-new">'); b = html.index('</span>', html.index('class="s2"', a)) + 7
+    TAG = '<span class="tbx-sep" aria-hidden="true"></span><span class="tbx-tag">Physical device</span>'
+    html = html[:a] + '<span class="tbx-eb">' + html[a:b] + TAG + '</span>' + html[b:]
+    html = html.replace('<h2>Meet TheoBox</h2>', '<h2>Meet TheoBox device</h2>', 1)
     # posiciones seguidas desde 1 (Jesus) hasta 10 (Bring TheoBox home)
     n = iter(range(1, 20))
     html = re.sub(r'data-pos="\d+"', lambda m: f'data-pos="{next(n)}"', html)
@@ -650,15 +660,25 @@ def e_ordena(html):
     # última card: parlante + Jesus más grandes, ocupando todo el alto de la card a la derecha del texto
     i = html.index('<span class="halo2"></span>'); j = html.index('>', html.index('<img class="hf1"')) + 1
     html = html[:i] + '<span class="grp">' + html[i:j] + '</span>' + html[j:]
-    html = html.replace('<span class="btn">Choose yours' + EXT, '<span class="btn">Choose yours' + FLECHA_RECTA.replace('class="ar"', 'class="fr"'), 1)
+    # la última card sigue el mismo patrón que las demás: imagen + nombre + Shop now debajo
+    html = re.sub(r'<span class="btn">Choose yours.*?</span>', '', html, count=1, flags=re.S)
+    html = re.sub(r'<span class="lb">Shop TheoBox<svg.*?</svg></span>', '', html, count=1, flags=re.S)     # sin etiqueta debajo: el botón va dentro
+    html = html.replace('<span class="p">The Bible story speaker</span></span>', '<span class="p">The Bible story speaker</span>' + SHP + '</span>', 1)
+    html = html.replace('Choose yours. Opens in your browser', 'Shop now. Opens in your browser', 1)
     return html
 
 
 def estilos_e(c):
     return "<style>" + B._pinta('''
-#tbx.v-e .tbx-h{height:150px}
-#tbx.v-e .tbx-tx{margin-bottom:0}
+#tbx.v-e .tbx-h{height:146px}
+#tbx.v-e .tbx-tx{align-self:center;margin:0}
 #tbx.v-e .tbx-h p{max-width:200px}
+#tbx.v-e .tbx-eb{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#tbx.v-e .tbx-eb .tbx-new{margin:0}
+#tbx.v-e .tbx-eb .tbx-new svg.s2{display:none}
+#tbx.v-e .tbx-sep{width:3px;height:3px;border-radius:50%;background:«nuevo»;opacity:.6}
+#tbx.v-e .tbx-tag{color:«nuevo»;font:500 13px/16px 'Neue Montreal',Mulish,sans-serif;letter-spacing:.2px;white-space:nowrap}
+#tbx.v-e .hero-box{height:112px;transform:scale(1.02);translate:0 12px}
 #tbx.v-e .tbx-row{margin-top:0;padding-top:30px}
 #tbx.v-e .tbx-card{flex-basis:134px}
 #tbx.v-e .tbx-card.dbl{flex-basis:278px}
@@ -666,11 +686,32 @@ def estilos_e(c):
 #tbx.v-e .tbx-card .fg{height:''' + str(E_FH) + '''px}
 #tbx.v-e .home .tx{top:12px;bottom:12px}
 #tbx.v-e .home .halo2,#tbx.v-e .home .hb,#tbx.v-e .home .hr,#tbx.v-e .home .hf1{translate:8px -9px}
-#tbx.v-e .home .grp{position:absolute;inset:0;transform-origin:210px 116px;transform:translate(6px,2px) scale(1.2);pointer-events:none}
-#tbx.v-e .tbx-cta{display:flex;justify-content:center;align-items:center;gap:8px;width:196px;height:46px;margin-top:14px;padding:0 18px;border-radius:14px;font-size:16px;box-shadow:0 6px 14px rgba(0,81,109,.16)}
-#tbx.v-e .tbx-cta svg.ic{width:19px;height:19px}
-#tbx.v-e .tbx-cta svg.ar{width:17px;height:17px;margin-left:2px;stroke-width:2.6}
+#tbx.v-e .home .grp{position:absolute;inset:0;transform-origin:210px 116px;transform:translate(10px,54px) scale(1.4);pointer-events:none}
+#tbx.v-e .tbx-cta{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:7px;width:fit-content;height:40px;margin:12px 16px 0;padding:0 18px 0 16px;border-radius:12px;font-size:15px;box-shadow:0 4px 12px rgba(0,81,109,.14)}
+#tbx.v-e .tbx-cta svg.ic{width:17px;height:17px}
+#tbx.v-e .tbx-cta svg.ar{width:15px;height:15px;margin-left:2px;stroke-width:2.6}
+#tbx.v-e .tbx-cta[hidden]{display:none}
+#tbx.v-e .tbx-card{gap:6px}
+#tbx.v-e .tbx-card .shp{align-self:center;display:inline-flex;align-items:center;gap:5px;height:28px;margin-top:2px;padding:0 11px 0 12px;border-radius:14px;background:#F5DB78;color:#06325A;font:700 13px/1 'Neue Montreal',Mulish,sans-serif;white-space:nowrap}
+#tbx.v-e .tbx-card .shp svg.fr{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #tbx.v-e .home .lb{color:«acento»;font-weight:700;display:flex;align-items:center;gap:5px}
 #tbx.v-e .home .btn svg.fr{width:14px;height:14px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #tbx.v-e .home .lb svg.fr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* ===== limpieza (C): jerarquía tipográfica y botones ===== */
+#tbx.v-e .tbx-eb{gap:6px;margin-bottom:8px}
+#tbx.v-e .tbx-eb svg{display:none}
+#tbx.v-e .tbx-eb .tbx-new,#tbx.v-e .tbx-tag{color:«nuevo»;font:700 11.5px/14px 'Neue Montreal',Mulish,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#tbx.v-e .tbx-sep{width:3px;height:3px;opacity:.7}
+#tbx.v-e .tbx-h h2{font-size:28px;line-height:30px;letter-spacing:-.6px;margin:0 0 8px}
+#tbx.v-e .tbx-h p{font-size:14px;line-height:20px;letter-spacing:0}
+#tbx.v-e .tbx-card .lb{font-weight:500;font-size:14px;line-height:18px;letter-spacing:-.1px;text-align:center}
+#tbx.v-e .tbx-card.act .lb{font-weight:700}
+#tbx.v-e .home .sq{height:182px}   /* llega hasta la línea de los Shop now de las demás cards */
+#tbx.v-e .tbx-card.home .shp{align-self:flex-start;margin-top:16px;height:36px;min-width:0;padding:0 18px;border-radius:18px;font-size:14px;background:#02254F;color:#FFFFFF;box-shadow:none}
+#tbx.v-e .tbx-card .shp{height:28px;min-width:84px;justify-content:center;margin-top:0;padding:0 14px;border-radius:14px;background:«capsula»;color:«cta»;font:700 13px/1 'Neue Montreal',Mulish,sans-serif;letter-spacing:.1px;box-shadow:0 1px 2px rgba(2,37,79,.08),0 2px 8px rgba(2,37,79,.06);transition:transform 100ms ease-out}
+#tbx.v-e .tbx-card:active .shp{transform:scale(.96)}
+#tbx.v-e .home .tx{justify-content:center;top:0;bottom:0}
+#tbx.v-e .home .tx{left:16px;width:140px}
+#tbx.v-e .home .tx b{font-size:19px;line-height:22px;letter-spacing:-.4px}
+#tbx.v-e .home .tx .p{margin-top:6px;font-size:13px;line-height:18px}
 ''', c) + "</style>"

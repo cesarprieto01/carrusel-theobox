@@ -14,10 +14,10 @@ TEMAS = {
     "claro": dict(src="source/home-light.html", out="theobox.html",
                   titulo="#00516D", texto="#2F5B6B", tile="#FFFFFF", curva="#B4DDE9",
                   acento="#1E8DA5", borde="transparent", sombra="0 6px 16px rgba(0,81,109,.10)", crema="#FFFFFF", onda="#EEFCFD", oro="#A8791C", nuevo="#1E8DA5", estrella="#D1A32C",
-                  hoja="#FCFBF7", aviso="#02254F", aviso_tx="#FFFFFF", aviso_sub="rgba(255,255,255,.72)"),
+                  hoja="#FCFBF7", aviso="#02254F", aviso_tx="#FFFFFF", aviso_sub="rgba(255,255,255,.72)", cta="#0E7A93", capsula="#FFFFFF"),
     "oscuro": dict(src="source/home-dark.html", out="theobox-oscuro.html",
                    titulo="#FFFFFF", texto="#C3CCDA", tile="#0C244C", curva="#1C3C78",
-                   acento="#6CC3D6", borde="transparent", sombra="none", crema="#0C244C", onda="#0B1D4A", oro="#F5DB78", nuevo="#6CC3D6", estrella="#F5DB78", hoja="#FCFBF7", aviso="#FCFBF7", aviso_tx="#02254F", aviso_sub="#4A6786"),
+                   acento="#6CC3D6", borde="transparent", sombra="none", crema="#0C244C", onda="#0B1D4A", oro="#F5DB78", nuevo="#6CC3D6", estrella="#F5DB78", hoja="#FCFBF7", aviso="#FCFBF7", aviso_tx="#02254F", aviso_sub="#4A6786", cta="#8FD6E6", capsula="#1A3566"),
 }
 
 FIGS = [("jesus","Jesus"),("theodore","Theodore"),("david","David"),("noah","Noah"),
@@ -147,7 +147,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){ sec.classList.add('
     const vis=Math.min(r.bottom,v.bottom)-Math.max(r.top,v.top); if(vis>=r.height*.4){ entra(); scroller.removeEventListener('scroll',mira); } };
   scroller.addEventListener('scroll',mira,{passive:true}); requestAnimationFrame(mira);
   const resp=setInterval(()=>{ mira(); if(!sec.classList.contains('pre'))clearInterval(resp); },400); } else { setHero('jesus'); }
-const alinea=()=>{ const p=document.getElementById('tbxShop'), bx=hb.querySelector('.bx'); hb.style.translate='0 0';
+const alinea=()=>{ if(sec.classList.contains('v-e'))return; const p=document.getElementById('tbxShop'), bx=hb.querySelector('.bx'); hb.style.translate='0 0';
   const d=p.getBoundingClientRect().bottom - bx.getBoundingClientRect().bottom; hb.style.translate='0 '+(d+7)+'px'; };
 alinea(); document.fonts&&document.fonts.ready.then(alinea); window.addEventListener('load',alinea);
 // analytics (simulados en consola): impresión al 50 %% durante 1 s, una vez por card y visita
