@@ -643,7 +643,7 @@ def e_ordena(html):
     boton = re.sub(r'<svg class="ar".*?</svg>', FLECHA_RECTA, html[i:j], flags=re.S)
     html = html[:i] + boton + html[j:]      # el amarillo de A se queda en el encabezado (flecha recta, como los demás)
     # Shop now debajo de cada Theoling (dentro de su card: el toque cuenta como clic de esa card)
-    SHP = '<span class="shp">Shop now</span>'      # botón tipo App Store: cápsula tintada, sin flecha
+    SHP = '<span class="shp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 7.6h11.4a1.6 1.6 0 0 1 1.58 1.35l1.5 9.5a2 2 0 0 1-1.98 2.3H5.2a2 2 0 0 1-1.98-2.3l1.5-9.5A1.6 1.6 0 0 1 6.3 7.6Z"/><path d="M8.7 7.6a3.3 3.3 0 0 1 6.6 0"/><path d="M9.2 10.6a2.8 2.8 0 0 0 5.6 0"/></svg>Shop now</span>'      # cápsula con la bolsa del botón amarillo, sin flecha
     html = re.sub(r'(<button class="tbx-card" data-id="\w+"[^>]*aria-label="[^"]*?)(\. Opens in your browser">.*?<span class="lb">[^<]*</span>)',
                   lambda m: m.group(1) + '. Shop now' + m.group(2) + SHP, html, flags=re.S)
     # etiqueta que separa el parlante (físico) de la app (digital)
@@ -707,6 +707,8 @@ def estilos_e(c):
 #tbx.v-e .tbx-card.home .shp{align-self:flex-start;margin-top:16px;height:36px;min-width:0;padding:0 18px;border-radius:18px;font-size:14px;background:#02254F;color:#FFFFFF;box-shadow:none}
 #tbx.v-e .tbx-card .shp{height:28px;min-width:84px;justify-content:center;margin-top:0;padding:0 14px;border-radius:14px;background:«capsula»;color:«cta»;font:700 13px/1 'Neue Montreal',Mulish,sans-serif;letter-spacing:.1px;box-shadow:0 1px 2px rgba(2,37,79,.08),0 2px 8px rgba(2,37,79,.06);transition:transform 100ms ease-out}
 #tbx.v-e .tbx-card:active .shp{transform:scale(.96)}
+#tbx.v-e .tbx-card .shp{gap:5px;font-weight:500}
+#tbx.v-e .tbx-card .shp svg.ic{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #tbx.v-e .home .tx{justify-content:center;top:0;bottom:0}
 #tbx.v-e .home .tx{left:16px;width:140px}
 #tbx.v-e .home .tx b{font-size:19px;line-height:22px;letter-spacing:-.4px}
