@@ -147,7 +147,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){ sec.classList.add('
     const vis=Math.min(r.bottom,v.bottom)-Math.max(r.top,v.top); if(vis>=r.height*.4){ entra(); scroller.removeEventListener('scroll',mira); } };
   scroller.addEventListener('scroll',mira,{passive:true}); requestAnimationFrame(mira);
   const resp=setInterval(()=>{ mira(); if(!sec.classList.contains('pre'))clearInterval(resp); },400); } else { setHero('jesus'); }
-const alinea=()=>{ if(sec.classList.contains('v-e'))return; const p=document.getElementById('tbxShop'), bx=hb.querySelector('.bx'); hb.style.translate='0 0';
+const alinea=()=>{ const p=document.getElementById('tbxShop'), bx=hb.querySelector('.bx'); hb.style.translate='0 0';
   const d=p.getBoundingClientRect().bottom - bx.getBoundingClientRect().bottom; hb.style.translate='0 '+(d+7)+'px'; };
 alinea(); document.fonts&&document.fonts.ready.then(alinea); window.addEventListener('load',alinea);
 // analytics (simulados en consola): impresión al 50 %% durante 1 s, una vez por card y visita

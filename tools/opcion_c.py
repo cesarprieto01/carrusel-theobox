@@ -9,7 +9,7 @@ import json
 import opcion_b as B
 
 VARIANTES = ["c2", "c3", "c4", "d1"]          # C1 se arma desde la sección A en build.py
-ALTOS = {"c1": 400, "c1b": 305, "d1": 400, "e": 386}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
+ALTOS = {"c1": 400, "c1b": 305, "d1": 400, "e": 416}                      # C1 es 60 pt más alta que A; el resto mide lo mismo que A (340)
 FIGS, MET, CORTO, LARGO, EXT = B.FIGS, B.MET, B.CORTO, B.LARGO, B.EXT
 BOX = "assets/theobox/theobox-frente.webp"
 fig = lambda f: f"assets/theobox/fig-{f}.webp"
@@ -640,9 +640,8 @@ def e_ordena(html):
     html = html.replace('padding-top: 31px; ', 'padding-top: 7px; ', 1)      # contenido 24 pt más arriba; la onda del fondo no se mueve
     html = re.sub(r'<button class="tbx-card dbl how" data-id="lifestyle".*?</button>', '', html, count=1, flags=re.S)
     i = html.index('<button class="tbx-shop" id="tbxShop"'); j = html.index('</button>', i) + 9
-    boton = re.sub(r'<svg class="ar".*?</svg>', FLECHA_RECTA, html[i:j], flags=re.S).replace('class="tbx-shop"', 'class="tbx-shop tbx-cta"', 1)
-    html = html[:i] + html[j:]
-    k = html.rindex('</section>'); html = html[:k] + boton.replace('<button ', '<button hidden ', 1) + html[k:]   # el de sección queda oculto: cada Theoling lleva el suyo
+    boton = re.sub(r'<svg class="ar".*?</svg>', FLECHA_RECTA, html[i:j], flags=re.S)
+    html = html[:i] + boton + html[j:]      # el amarillo de A se queda en el encabezado (flecha recta, como los demás)
     # Shop now debajo de cada Theoling (dentro de su card: el toque cuenta como clic de esa card)
     SHP = '<span class="shp">Shop now</span>'      # botón tipo App Store: cápsula tintada, sin flecha
     html = re.sub(r'(<button class="tbx-card" data-id="\w+"[^>]*aria-label="[^"]*?)(\. Opens in your browser">.*?<span class="lb">[^<]*</span>)',
@@ -669,7 +668,7 @@ def e_ordena(html):
 
 def estilos_e(c):
     return "<style>" + B._pinta('''
-#tbx.v-e .tbx-h{height:146px}
+#tbx.v-e .tbx-h{height:176px}
 #tbx.v-e .tbx-tx{align-self:center;margin:0}
 #tbx.v-e .tbx-h p{max-width:200px}
 #tbx.v-e .tbx-eb{display:flex;align-items:center;gap:7px;margin-bottom:6px}
@@ -686,10 +685,8 @@ def estilos_e(c):
 #tbx.v-e .home .tx{top:12px;bottom:12px}
 #tbx.v-e .home .halo2,#tbx.v-e .home .hb,#tbx.v-e .home .hr,#tbx.v-e .home .hf1{translate:8px -9px}
 #tbx.v-e .home .grp{position:absolute;inset:0;transform-origin:210px 116px;transform:translate(10px,54px) scale(1.4);pointer-events:none}
-#tbx.v-e .tbx-cta{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:7px;width:fit-content;height:40px;margin:12px 16px 0;padding:0 18px 0 16px;border-radius:12px;font-size:15px;box-shadow:0 4px 12px rgba(0,81,109,.14)}
-#tbx.v-e .tbx-cta svg.ic{width:17px;height:17px}
-#tbx.v-e .tbx-cta svg.ar{width:15px;height:15px;margin-left:2px;stroke-width:2.6}
-#tbx.v-e .tbx-cta[hidden]{display:none}
+#tbx.v-e .tbx-h .tbx-shop{margin-top:14px}
+#tbx.v-e .tbx-h .tbx-shop svg.ar{margin-left:2px}
 #tbx.v-e .tbx-card{gap:6px}
 #tbx.v-e .tbx-card .shp{align-self:center;display:inline-flex;align-items:center;gap:5px;height:28px;margin-top:2px;padding:0 11px 0 12px;border-radius:14px;background:#F5DB78;color:#06325A;font:700 13px/1 'Neue Montreal',Mulish,sans-serif;white-space:nowrap}
 #tbx.v-e .tbx-card .shp svg.fr{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
