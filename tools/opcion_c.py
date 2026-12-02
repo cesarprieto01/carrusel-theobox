@@ -642,14 +642,18 @@ def e_ordena(html):
     i = html.index('<button class="tbx-shop" id="tbxShop"'); j = html.index('</button>', i) + 9
     boton = re.sub(r'<svg class="ar".*?</svg>', FLECHA_RECTA, html[i:j], flags=re.S)
     html = html[:i] + boton + html[j:]      # el amarillo de A se queda en el encabezado (flecha recta, como los demás)
+    # copy aprobado (2 dic 2026): NEW PRODUCT · Meet TheoBox · Place a figure on top… · Shop TheoBox →
+    html = html.replace('<p>Place one of 9 Theolings on top and its Bible story begins.</p>', '<p>Place a figure on top to hear a Bible story, song, or prayer.</p>', 1)
+    i = html.index('<button class="tbx-shop" id="tbxShop"'); j = html.index('</button>', i) + 9
+    html = html[:i] + html[i:j].replace('Shop now', 'Shop TheoBox') + html[j:]
     # Shop now debajo de cada Theoling (dentro de su card: el toque cuenta como clic de esa card)
     SHP = '<span class="shp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 7.6h11.4a1.6 1.6 0 0 1 1.58 1.35l1.5 9.5a2 2 0 0 1-1.98 2.3H5.2a2 2 0 0 1-1.98-2.3l1.5-9.5A1.6 1.6 0 0 1 6.3 7.6Z"/><path d="M8.7 7.6a3.3 3.3 0 0 1 6.6 0"/><path d="M9.2 10.6a2.8 2.8 0 0 0 5.6 0"/></svg>Shop now</span>'      # cápsula con la bolsa del botón amarillo, sin flecha
     html = re.sub(r'(<button class="tbx-card" data-id="\w+"[^>]*aria-label="[^"]*?)(\. Opens in your browser">.*?<span class="lb">[^<]*</span>)',
                   lambda m: m.group(1) + '. Shop now' + m.group(2) + SHP, html, flags=re.S)
     # etiqueta que separa el parlante (físico) de la app (digital)
     a = html.index('<span class="tbx-new">'); b = html.index('</span>', html.index('class="s2"', a)) + 7
-    TAG = '<span class="tbx-sep" aria-hidden="true"></span><span class="tbx-tag">Physical device</span>'
-    nuevo = html[a:b]; m = re.search(r'<svg class="s2".*?</svg>', nuevo, flags=re.S)
+    TAG = ''                                              # 2 dic 2026: la etiqueta pasa a ser ✦ New product ✦
+    nuevo = html[a:b].replace('</svg>New<', '</svg>New product<', 1); m = re.search(r'<svg class="s2".*?</svg>', nuevo, flags=re.S)
     nuevo = nuevo[:m.start()] + nuevo[m.end():]           # la estrella final pasa al final de la etiqueta: ✦ New · Physical device ✦
     html = html[:a] + '<span class="tbx-eb">' + nuevo + TAG + m.group(0) + '</span>' + html[b:]
     # posiciones seguidas desde 1 (Jesus) hasta 10 (Bring TheoBox home)
