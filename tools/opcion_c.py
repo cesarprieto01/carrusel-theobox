@@ -642,7 +642,7 @@ def e_ordena(html):
     i = html.index('<button class="tbx-shop" id="tbxShop"'); j = html.index('</button>', i) + 9
     boton = re.sub(r'<svg class="ar".*?</svg>', FLECHA_RECTA, html[i:j], flags=re.S)
     html = html[:i] + boton + html[j:]      # el amarillo de A se queda en el encabezado (flecha recta, como los demás)
-    # copy aprobado (2 dic 2026): NEW PRODUCT · Meet TheoBox · Place a figure on top… · Shop TheoBox →
+    # copy aprobado (2 dic 2026): NEW DEVICE · Meet TheoBox · Place a figure on top… · Shop TheoBox →
     html = html.replace('<p>Place one of 9 Theolings on top and its Bible story begins.</p>', '<p>Place a figure on top to hear a Bible story, song, or prayer.</p>', 1)
     i = html.index('<button class="tbx-shop" id="tbxShop"'); j = html.index('</button>', i) + 9
     html = html[:i] + html[i:j].replace('Shop now', 'Shop TheoBox') + html[j:]
@@ -652,8 +652,8 @@ def e_ordena(html):
                   lambda m: m.group(1) + '. Shop now' + m.group(2) + SHP, html, flags=re.S)
     # etiqueta que separa el parlante (físico) de la app (digital)
     a = html.index('<span class="tbx-new">'); b = html.index('</span>', html.index('class="s2"', a)) + 7
-    TAG = ''                                              # 2 dic 2026: la etiqueta pasa a ser ✦ New product ✦
-    nuevo = html[a:b].replace('</svg>New<', '</svg>New product<', 1); m = re.search(r'<svg class="s2".*?</svg>', nuevo, flags=re.S)
+    TAG = ''                                              # 2 dic 2026: la etiqueta pasa a ser ✦ New device ✦
+    nuevo = html[a:b].replace('</svg>New<', '</svg>New device<', 1); m = re.search(r'<svg class="s2".*?</svg>', nuevo, flags=re.S)
     nuevo = nuevo[:m.start()] + nuevo[m.end():]           # la estrella final pasa al final de la etiqueta: ✦ New · Physical device ✦
     html = html[:a] + '<span class="tbx-eb">' + nuevo + TAG + m.group(0) + '</span>' + html[b:]
     # posiciones seguidas desde 1 (Jesus) hasta 10 (Bring TheoBox home)
