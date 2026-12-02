@@ -651,7 +651,6 @@ def e_ordena(html):
     a = html.index('<span class="tbx-new">'); b = html.index('</span>', html.index('class="s2"', a)) + 7
     TAG = '<span class="tbx-sep" aria-hidden="true"></span><span class="tbx-tag">Physical device</span>'
     html = html[:a] + '<span class="tbx-eb">' + html[a:b] + TAG + '</span>' + html[b:]
-    html = html.replace('<h2>Meet TheoBox</h2>', '<h2>Meet TheoBox device</h2>', 1)
     # posiciones seguidas desde 1 (Jesus) hasta 10 (Bring TheoBox home)
     n = iter(range(1, 20))
     html = re.sub(r'data-pos="\d+"', lambda m: f'data-pos="{next(n)}"', html)
